@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability and Statistics 1 — Chapter 2.5 · Session 5</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1f2a44; --muted:#5d6b88;
+  --blue:#2f5fa8; --blue-soft:#e8f0fc; --green:#2e7d5b; --green-soft:#e6f4ed;
+  --purple:#6b4fa3; --purple-soft:#efeaf8; --orange:#c26a1b; --orange-soft:#fdf0e1;
+  --red:#b83b4a; --line:#dfe5f1;
+  --c1:#2f5fa8; --c2:#e08a3c; --c3:#3fa37a; --c4:#9a6bc4;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#121826;--card:#1b2336;--ink:#e6ebf7;--muted:#9aa8c7;--blue:#7aa7ee;--blue-soft:#202c47;
+  --green:#6cc79e;--green-soft:#1d3329;--purple:#b79af0;--purple-soft:#2a2342;--orange:#f0a766;--orange-soft:#3a2a1a;--line:#2c3856;--red:#ef7f8c}
+}
+html{ font-size: clamp(17px, 1.25vmin + 8px, 30px); }
+*{ box-sizing:border-box; }
+html, body{ height:100%; margin:0; }
+body{
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink);
+  font-size:1rem; line-height:1.55; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+#progress{ position:fixed; top:0; left:0; height:5px; width:0;
+  background:linear-gradient(90deg,var(--blue),var(--c3)); transition:width .35s; z-index:10; }
+header.top{ position:fixed; top:5px; left:0; right:0; display:flex;
+  justify-content:space-between; align-items:center;
+  padding:.55rem clamp(1rem, 3vw, 2.5rem); font-size:.82rem; color:var(--muted);
+  z-index:5; gap:1rem; }
+#deck{ position:absolute; inset: clamp(42px, 6vh, 64px) 0 clamp(64px, 8vh, 96px) 0; overflow:hidden; }
+.slide{ position:absolute; inset:0; overflow-y:auto;
+  padding: clamp(1rem, 2.4vh, 1.8rem) clamp(1.2rem, 4vw, 4rem) 2.5rem;
+  opacity:0; pointer-events:none; transform:translateX(30px);
+  transition:opacity .35s, transform .35s; }
+.slide.active{ opacity:1; pointer-events:auto; transform:none; }
+.wrap{ max-width:min(1500px, 95vw); margin:0 auto; }
+h1{ font-size:2.6rem; margin:.2em 0; letter-spacing:-.02em; line-height:1.1; }
+h2{ font-size:1.85rem; margin:0 0 .55em; letter-spacing:-.01em; line-height:1.2; }
+h2 .num{ display:inline-block; background:var(--blue); color:#fff;
+  border-radius:.35rem; padding:0 .55em; margin-right:.4em;
+  font-size:.62em; vertical-align:middle; }
+.sub{ color:var(--muted); font-size:1.08rem; }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:1rem;
+  padding: clamp(.85rem, 1.5vh, 1.2rem) clamp(1.05rem, 1.8vw, 1.5rem);
+  margin: clamp(.65rem, 1.1vh, 1rem) 0; box-shadow:0 2px 10px rgba(30,50,90,.05); }
+.def  { border-left:5px solid var(--blue);   background:var(--blue-soft); }
+.ex   { border-left:5px solid var(--green);  background:var(--green-soft); }
+.prop { border-left:5px solid var(--purple); background:var(--purple-soft); }
+.rem  { border-left:5px solid var(--orange); background:var(--orange-soft); }
+.warn { border-left:5px solid var(--red);    background:#fef2f2; }
+@media (prefers-color-scheme: dark){ .warn{ background:#2a1a1a; } }
+.tag{ display:inline-block; font-weight:700; font-size:.72rem; letter-spacing:.06em;
+  text-transform:uppercase; margin-bottom:.35em; padding:.1em .65em;
+  border-radius:.4rem; color:#fff; }
+.def  .tag{ background:var(--blue); }
+.ex   .tag{ background:var(--green); }
+.prop .tag{ background:var(--purple); }
+.rem  .tag{ background:var(--orange); }
+.warn .tag{ background:var(--red); }
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap: clamp(.7rem, 1.2vw, 1.1rem); }
+.grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap: clamp(.7rem, 1.2vw, 1.1rem); }
+@media(max-width:820px){ .grid2, .grid3{ grid-template-columns:1fr; } h1{ font-size:2rem; } h2{ font-size:1.5rem; } }
+button{ font:inherit; cursor:pointer; border:1px solid var(--blue);
+  background:var(--card); color:var(--blue); padding:.45rem .9rem;
+  border-radius:.6rem; transition:.15s; font-size:.92rem; }
+button:hover{ background:var(--blue); color:#fff; }
+button.primary{ background:var(--blue); color:#fff; }
+button.primary:hover{ filter:brightness(1.1); }
+button.on{ background:var(--blue); color:#fff; }
+.hidden{ display:none; }
+nav.bottom{ position:fixed; bottom:0; left:0; right:0; height: clamp(64px, 8vh, 96px);
+  display:flex; align-items:center; justify-content:center;
+  gap: clamp(.8rem, 2vw, 1.6rem); padding: 0 clamp(1rem, 3vw, 2.5rem);
+  background:var(--card); border-top:1px solid var(--line); z-index:6; }
+#dots{ display:flex; gap:.35rem; flex-wrap:wrap; justify-content:center; max-width:65vw; }
+#dots span{ width:.55rem; height:.55rem; border-radius:50%;
+  background:var(--line); cursor:pointer; transition:.2s; }
+#dots span.active{ background:var(--blue); transform:scale(1.5); }
+.chain-info{ min-height:2.4rem; text-align:center; color:var(--muted); font-size:.92rem; }
+table{ border-collapse:collapse; width:100%; }
+th, td{ padding:.5rem .65rem; text-align:center; border-bottom:1px solid var(--line); }
+th{ color:var(--blue); font-size:.92rem; }
+td:first-child, th:first-child{ text-align:left; }
+tfoot td{ font-weight:700; border-top:2px solid var(--blue); border-bottom:none; }
+.badge{ display:inline-block; padding:.15rem .7rem; border-radius:99px;
+  font-size:.85rem; font-weight:600; background:var(--green-soft); color:var(--green); }
+svg text{ fill:var(--ink); font-family:inherit; }
+.hint{ color:var(--muted); font-size:.9rem; }
+.sumlist li{ margin:.4rem 0; }
+.sl{ display:grid; grid-template-columns:12rem 1fr 4rem; gap:.6rem;
+  align-items:center; margin:.35rem 0; }
+.sl input{ width:100%; }
+@media(max-width:760px){ .sl{ grid-template-columns:1fr 1fr 3.5rem; } }
+.chart-svg{ width:100%; height:auto; display:block; max-width:100%; }
+.num-in{
+  width:4.2rem; font:inherit; font-size:.92rem;
+  border:1px solid var(--line); border-radius:.5rem;
+  padding:.25rem .4rem; text-align:center;
+  background:var(--card); color:var(--ink);
+}
+.num-in:focus{ outline:none; border-color:var(--blue); }
+.big-res{
+  font-size:1.8rem; font-weight:800; color:var(--blue);
+  text-align:center; line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.mid-res{
+  font-size:1.1rem; font-weight:700; color:var(--ink);
+  text-align:center; font-variant-numeric:tabular-nums;
+}
+.formula-line{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:.35rem .8rem; background:var(--card);
+  border-radius:.5rem; margin:.25rem 0; font-size:.9rem;
+}
+.formula-line b{ font-variant-numeric:tabular-nums; }
+.kv{ display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; }
+.kv > div{ background:var(--card); border:1px solid var(--line);
+  border-radius:.6rem; padding:.4rem 1rem; text-align:center; min-width:5rem; }
+.kv b{ display:block; font-size:1.3rem; color:var(--blue); line-height:1.1; }
+.freq-table td{ padding:.35rem .5rem; }
+.freq-table .num-in{ width:3.4rem; }
+.step-btn{ display:inline-flex; gap:.4rem; align-items:center; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<header class="top">
+  <span id="part">Probability and Statistics 1 · Chapter 2.5 · Session 5</span>
+  <span id="counter"></span>
+</header>
+
+<div id="deck">
+
+<!-- =================== SLIDE 1 — TITLE =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap" style="text-align:center;padding-top:7vh">
+  <div class="sub">Probability and Statistics 1 · 2026–2027</div>
+  <h1>Chapter 2.5 · Session 5<br>Bivariate descriptive statistics</h1>
+  <p class="sub">Contingency tables · scatter plots · covariance · correlation · conditional distributions · variance decomposition · regression line</p>
+  <div class="card" style="display:inline-block;text-align:left;max-width:42rem">
+    <b>Today you will be able to:</b>
+    <ul>
+      <li>read a contingency table and a scatter plot, and recognise the three canonical shapes;</li>
+      <li>compute and interpret covariance, Pearson's correlation and their properties;</li>
+      <li>decompose the variance of \(Y\) into within- and between-group parts, and build the least squares regression line.</li>
+    </ul>
+  </div>
+  <p class="hint">Chapter 2 described one character at a time. Chapter 2.5 asks: when two characters are observed on the same individuals, how are they related?</p>
+</div>
+</section>
+
+<!-- =================== SLIDE 2 — WHY BIVARIATE =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap">
+  <h2><span class="num">1</span>Why bivariate? Association is not causation</h2>
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Four questions a univariate analysis cannot answer</span>
+      <ol style="margin:.3rem 0 0; padding-left:1.2rem;">
+        <li>Does adding GPUs raise the throughput of a node — and by how much?</li>
+        <li>Does inference latency grow linearly with model size, or faster?</li>
+        <li>Does replication reduce the number of incidents per month?</li>
+        <li>Do more features help the accuracy of a model, hurt it, or make no difference?</li>
+      </ol>
+    </div>
+    <div class="card ex">
+      <span class="tag">The logic of the chapter</span>
+      <p style="margin:.3rem 0">A progression of increasingly precise descriptions of the association:</p>
+      <ul style="margin:.2rem 0 0; padding-left:1.2rem;">
+        <li>contingency table and scatter plot → the raw joint distribution;</li>
+        <li>covariance → direction of the association;</li>
+        <li>correlation → a dimensionless, comparable version;</li>
+        <li>conditional means and variance decomposition → how much of \(Y\) is explained by \(X\);</li>
+        <li>least squares line → a usable prediction of \(Y\) from \(X\).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card warn">
+    <span class="tag">The rule of the chapter</span><br>
+    <b>Association is not causation.</b> Two characters may vary together because one causes the other, because both are caused by a third, or by coincidence. The methods of this chapter measure the <i>strength</i> of an association — never the direction of causality. Establishing causality requires an experimental design (A/B test, ablation study).
+  </div>
+  <div class="card rem">
+    <span class="tag">Mandatory first step</span><br>
+    Before any coefficient is computed, the joint distribution must be <b>looked at</b>. A non-linear relation (U-shape, saturation, threshold) can produce a near-zero covariance even when the association is strong. The scatter plot sees in one glance what no coefficient can report.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 3 — CONTINGENCY TABLE =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap">
+  <h2><span class="num">2</span>Contingency table and marginal distributions</h2>
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Bivariate statistical series</span><br>
+      A set of observations \((x_i, y_j)\) of two characters \(X\) and \(Y\) on the same sample of size \(n\). Each individual \(e\) is described by the pair \((X(e), Y(e)) \in \mathbb{R}^2\).
+    </div>
+    <div class="card def">
+      <span class="tag">Contingency table</span><br>
+      Cross-tabulates the frequencies: cell \((i,j)\) contains the number \(n_{ij}\) of individuals with \(X=x_i\) and \(Y=y_j\). Margins:
+      \(n_{i\bullet} = \sum_j n_{ij}\) and \(n_{\bullet j} = \sum_i n_{ij}\).
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Table 2.1 — GPU count \(X\) and throughput \(Y\) on \(n = 100\) nodes.</b>
+    <table style="margin-top:.5rem;">
+      <thead>
+        <tr><th>\(X \backslash Y\)</th><th>\(Y = 5\)</th><th>\(Y = 10\)</th><th>\(Y = 15\)</th><th>\(Y = 20\)</th><th>\(n_{i\bullet}\)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>\(X = 1\)</td><td>20</td><td>10</td><td>0</td><td>0</td><td><b>30</b></td></tr>
+        <tr><td>\(X = 2\)</td><td>8</td><td>15</td><td>12</td><td>0</td><td><b>35</b></td></tr>
+        <tr><td>\(X = 4\)</td><td>0</td><td>5</td><td>18</td><td>12</td><td><b>35</b></td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td>\(n_{\bullet j}\)</td><td>28</td><td>30</td><td>30</td><td>12</td><td>\(n = 100\)</td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Marginal means</span><br>
+      \[
+        \bar X = \frac{1}{n}\sum_i n_{i\bullet}\,x_i = 2.40, \qquad
+        \bar Y = \frac{1}{n}\sum_j n_{\bullet j}\,y_j = 11.30.
+      \]
+      The mean node has \(2.4\) GPUs and a throughput of \(11.3\) samples/ms.
+    </div>
+    <div class="card warn">
+      <span class="tag">What marginals do not say</span><br>
+      Two contingency tables can have exactly the same margins and yet be completely different joint distributions. The marginals describe each character <i>separately</i> — they say nothing about the relation between \(X\) and \(Y\).
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 4 — SCATTER PLOT =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap">
+  <h2><span class="num">3</span>The scatter plot</h2>
+  <p>The scatter plot draws each pair \((x_i, y_j)\) as a point on the plane. When several individuals share the same pair, the marker's area is proportional to the count \(n_{ij}\). Click a shape below to see it.</p>
+
+  <div class="card">
+    <div style="display:flex; gap:.6rem; justify-content:center; margin-bottom:.6rem; flex-wrap:wrap;">
+      <button id="shapeFunctional">Functional relation</button>
+      <button id="shapeIndependent">Independence</button>
+      <button id="shapeIntermediate" class="on">Intermediate — Table 2.1</button>
+    </div>
+    <svg id="scatterSvg" class="chart-svg" viewBox="0 0 560 320"></svg>
+    <div class="chain-info" id="scatterNote"></div>
+  </div>
+
+  <div class="grid3">
+    <div class="card def" style="font-size:.9rem">
+      <span class="tag">Functional</span><br>
+      Points align on a curve: \(Y\) is (up to noise) a function of \(X\). Exact affine relation ⇒ \(|\rho| = 1\).
+    </div>
+    <div class="card def" style="font-size:.9rem">
+      <span class="tag">Independent</span><br>
+      The cloud has no orientation: the conditional distribution of \(Y\) given \(X\) does not change with \(X\). \(\mathrm{Cov}(X,Y) = 0\).
+    </div>
+    <div class="card def" style="font-size:.9rem">
+      <span class="tag">Intermediate</span><br>
+      A tendency exists but is noisy: the cloud has a direction without degenerating into a curve. Most real data lives here — including Table 2.1.
+    </div>
+  </div>
+
+  <div class="card rem">
+    <span class="tag">Why the plot comes first</span><br>
+    A U-shape, a saturation, a threshold: these produce a covariance near zero even though the association is strong. An outlier displaces the cloud without changing its shape. A hidden cluster shows up as a separate group of points. Draw the scatter plot <i>before</i> computing any coefficient.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 5 — COVARIANCE =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap">
+  <h2><span class="num">4</span>Covariance</h2>
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Definition</span><br>
+      \[
+        \operatorname{Cov}(X,Y) = \frac{1}{n}\sum_{i=1}^{k}\sum_{j=1}^{\ell} n_{ij}\,(x_i-\bar X)(y_j-\bar Y).
+      \]
+      Positive when \(X\) and \(Y\) move in the same direction, negative when opposite, zero when no linear tendency exists. Expressed in the <i>product</i> of the units of \(X\) and \(Y\).
+    </div>
+    <div class="card def">
+      <span class="tag">König's formula</span><br>
+      \[
+        \operatorname{Cov}(X,Y) = \overline{xy} - \bar X \bar Y.
+      \]
+      One-pass computation: mean of the products minus product of the means. No need for a first pass to compute \(\bar X\) and \(\bar Y\).
+    </div>
+  </div>
+
+  <div class="card ex">
+    <span class="tag">Covariance of Table 2.1</span>
+    \[
+      \sum_{i,j} n_{ij} x_i y_j
+      = 20(5)+10(10)+8(10)+15(20)+12(30)+5(40)+18(60)+12(80)=3180.
+    \]
+    \[
+      \operatorname{Cov}(X,Y) = \frac{3180}{100} - (2.40)(11.30) = 31.80 - 27.12 = 4.68 .
+    \]
+    Positive: more GPUs go with higher throughput — this confirms what the scatter plot shows.
+  </div>
+
+  <div class="card">
+    <b>Try it — edit the contingency table.</b> Every derived quantity updates in real time.
+    <table style="margin-top:.5rem;">
+      <thead>
+        <tr><th>\(X\backslash Y\)</th><th>5</th><th>10</th><th>15</th><th>20</th><th>\(n_{i\bullet}\)</th></tr>
+      </thead>
+      <tbody id="ctBody"></tbody>
+      <tfoot>
+        <tr><th>\(n_{\bullet j}\)</th>
+          <td id="ctCol0">28</td><td id="ctCol1">30</td><td id="ctCol2">30</td><td id="ctCol3">12</td>
+          <td id="ctN">100</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="kv" style="margin-top:.8rem;">
+      <div><span class="hint">\(\bar X\)</span><b id="ctXbar">2.40</b></div>
+      <div><span class="hint">\(\bar Y\)</span><b id="ctYbar">11.30</b></div>
+      <div><span class="hint">\(\sigma_X^2\)</span><b id="ctVarX">1.54</b></div>
+      <div><span class="hint">\(\sigma_Y^2\)</span><b id="ctVarY">24.81</b></div>
+      <div><span class="hint">Cov</span><b id="ctCov">4.68</b></div>
+      <div><span class="hint">\(\rho\)</span><b id="ctRho">0.757</b></div>
+      <div><span class="hint">\(\rho^2\)</span><b id="ctRho2">0.573</b></div>
+    </div>
+    <div style="margin-top:.6rem; text-align:center;">
+      <button id="ctReset">↺ Reset to Table 2.1</button>
+    </div>
+  </div>
+
+  <div class="card prop">
+    <span class="tag">Properties of the covariance</span>
+    <ol style="margin:.3rem 0 0; padding-left:1.3rem; line-height:1.7;">
+      <li><b>Symmetry:</b> \(\operatorname{Cov}(X,Y) = \operatorname{Cov}(Y,X)\).</li>
+      <li><b>Bilinearity:</b> \(\operatorname{Cov}(aX+b,\;cY+d) = ac\,\operatorname{Cov}(X,Y)\).</li>
+      <li><b>Link to variance:</b> \(\operatorname{Cov}(X,X) = \operatorname{Var}(X)\).</li>
+      <li><b>Additivity:</b> \(\operatorname{Cov}(X+Y,\;Z) = \operatorname{Cov}(X,Z) + \operatorname{Cov}(Y,Z)\).</li>
+    </ol>
+    <p class="hint" style="margin-top:.4rem;">Property (ii) is the limitation: a change of unit multiplies the covariance by the product of the scale factors. The value \(4.68\) has no intrinsic meaning — hence the correlation coefficient.</p>
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 6 — CORRELATION =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap">
+  <h2><span class="num">5</span>Linear correlation coefficient</h2>
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Pearson's ρ</span><br>
+      \[
+        \rho(X,Y) = \frac{\operatorname{Cov}(X,Y)}{\sigma_X\,\sigma_Y}.
+      \]
+      <p class="hint">Dimensionless, bounded in \([-1,1]\), invariant to change of origin and to change of <i>positive</i> unit.</p>
+    </div>
+    <div class="card ex">
+      <span class="tag">For Table 2.1</span>
+      \[
+        \sigma_X \approx 1.241, \qquad \sigma_Y \approx 4.981,
+      \]
+      \[
+        \rho = \frac{4.68}{1.241 \times 4.981} \approx 0.757 .
+      \]
+      <p class="hint">Positive, fairly strong: the two characters clearly vary in the same direction.</p>
+    </div>
+  </div>
+
+  <div class="card prop">
+    <span class="tag">Properties of ρ</span>
+    <ol style="margin:.3rem 0 0; padding-left:1.3rem; line-height:1.7;">
+      <li>\(-1 \le \rho(X,Y) \le 1\).</li>
+      <li>\(\rho = 1 \iff Y = aX + b\) with \(a>0\) ; \(\rho = -1 \iff Y = aX + b\) with \(a<0\).</li>
+      <li><b>Invariance:</b> \(\rho(aX+b,\; cY+d) = \rho(X,Y)\) for \(a>0\), any \(b,c\).</li>
+      <li><b>Sign flip:</b> if \(a<0\), then \(\rho(aX+b,\;Y) = -\rho(X,Y)\).</li>
+      <li><b>Interpretation of \(\rho^2\):</b> the fraction of the variance of \(Y\) explained by the linear regression of \(Y\) on \(X\). Here \(\rho^2 \approx 0.573\) — about \(57\%\) of the variability of throughput is explained by the number of GPUs; the other \(43\%\) comes from bandwidth, interconnect, workload, etc.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <b>Try it — move the slider to see a cloud of given correlation.</b>
+    <div class="sl">
+      <label>Target \(\rho\)</label>
+      <input type="range" id="rhoSlider" min="-100" max="100" step="1" value="76">
+      <b id="rhoVal">0.76</b>
+    </div>
+    <svg id="corrSvg" class="chart-svg" viewBox="0 0 560 320"></svg>
+    <div class="chain-info" id="corrNote"></div>
+  </div>
+
+  <div class="card warn">
+    <span class="tag">Two warnings</span><br>
+    <b>(i)</b> \(\rho = 0\) means absence of <i>linear</i> association, not absence of <i>any</i> association: a U-shape has \(\rho = 0\). Always look at the scatter plot.<br>
+    <b>(ii)</b> A non-linear transformation changes \(\rho\): the correlation between \(\log Y\) and \(X\) is not the correlation between \(Y\) and \(X\). Use the correlation ratio \(\eta^2\) (next slide) when the relation is monotone but not linear.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 7 — CONDITIONAL DISTRIBUTIONS =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap">
+  <h2><span class="num">6</span>Conditional distributions and conditional means</h2>
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Conditional distribution of \(Y\) given \(X = x_i\)</span><br>
+      \[
+        f_{j|i} = \frac{n_{ij}}{n_{i\bullet}}, \qquad j = 1,\dots,\ell .
+      \]
+      The frequency distribution of \(Y\) <i>restricted</i> to the individuals for which \(X = x_i\). It is the object that machine learning models when it estimates \(\mathbb{P}(Y\mid X)\).
+    </div>
+    <div class="card def">
+      <span class="tag">Conditional mean and variance</span><br>
+      \[
+        \bar Y_{/x_i} = \frac{1}{n_{i\bullet}}\sum_j n_{ij}\,y_j, \qquad
+        \sigma^2_{Y/x_i} = \frac{1}{n_{i\bullet}}\sum_j n_{ij}(y_j - \bar Y_{/x_i})^2 .
+      \]
+      The regression curve of \(Y\) on \(X\) is the broken line joining \((x_i, \bar Y_{/x_i})\).
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Conditional distributions of throughput for Table 2.1.</b> The three distributions shift right as \(X\) grows.
+    <svg id="condSvg" class="chart-svg" viewBox="0 0 560 240"></svg>
+    <div class="kv" style="margin-top:.6rem;">
+      <div><span class="hint">\(\bar Y_{/1}\)</span><b>6.67</b></div>
+      <div><span class="hint">\(\bar Y_{/2}\)</span><b>10.57</b></div>
+      <div><span class="hint">\(\bar Y_{/4}\)</span><b>16.00</b></div>
+      <div><span class="hint">\(\sigma^2_{Y/1}\)</span><b>5.56</b></div>
+      <div><span class="hint">\(\sigma^2_{Y/2}\)</span><b>13.96</b></div>
+      <div><span class="hint">\(\sigma^2_{Y/4}\)</span><b>11.14</b></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Reading the table</span><br>
+      A node with \(1\) GPU has a mean throughput of \(6.67\) samples/ms, but its actual throughput lies typically between \(6.67-2.36 \approx 4.31\) and \(6.67+2.36 \approx 9.03\) (one conditional standard deviation). This is the <b>regression corridor</b>: the band between \(\bar Y_{/x_i} \pm \sigma_{Y/x_i}\).
+    </div>
+    <div class="card rem">
+      <span class="tag">Why the conditional view matters</span><br>
+      The correlation coefficient reduces the relation to <i>one number</i>. The conditional distributions show the whole shape: they reveal heteroscedasticity (the conditional variance here is not constant — it is smallest at \(X=1\)), they detect saturation, and they suggest whether a regression line is legitimate.
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 8 — VARIANCE DECOMPOSITION =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap">
+  <h2><span class="num">7</span>Variance decomposition and correlation ratio</h2>
+  <div class="card prop">
+    <span class="tag">The decomposition</span><br>
+    \[
+      \sigma_Y^2 \;=\; \underbrace{\overline{\sigma_{Y/X}^2}}_{\text{within}} \;+\; \underbrace{\sigma_{\bar Y_{/X}}^2}_{\text{between}} .
+    \]
+    <ul style="margin:.4rem 0 0; padding-left:1.2rem;">
+      <li><b>Within</b> \(= \tfrac{1}{n}\sum_i n_{i\bullet}\,\sigma^2_{Y/x_i}\) — residual dispersion after \(X\) has been fixed.</li>
+      <li><b>Between</b> \(= \tfrac{1}{n}\sum_i n_{i\bullet}\,(\bar Y_{/x_i} - \bar Y)^2\) — dispersion due to \(X\) taking different values.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <b>Decomposition for Table 2.1.</b>
+    <svg id="varDecompSvg" class="chart-svg" viewBox="0 0 560 140" style="margin-top:.6rem;"></svg>
+    <div class="formula-line" style="margin-top:.5rem;">
+      <span>Within</span><b>10.45</b>
+    </div>
+    <div class="formula-line">
+      <span>Between</span><b>14.35</b>
+    </div>
+    <div class="formula-line" style="border-top:2px solid var(--blue); margin-top:.3rem;">
+      <span>Total \(\sigma_Y^2\)</span><b>24.81</b>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Correlation ratio</span><br>
+      \[
+        \eta^2_{Y|X} \;=\; \frac{\sigma_{\bar Y_{/X}}^2}{\sigma_Y^2} \;=\; \frac{\text{between}}{\text{total}} .
+      \]
+      <p class="hint">Here \(\eta^2 \approx 14.35 / 24.81 \approx 0.578\). About \(58\%\) of the variance of throughput is explained by the GPU count — a value very close to \(\rho^2 \approx 0.573\) because the relation is nearly linear.</p>
+    </div>
+    <div class="card ex">
+      <span class="tag">η² vs ρ²</span><br>
+      <b>\(\rho^2\)</b> captures only <i>linear</i> association, and is symmetric: \(\rho^2(X,Y)=\rho^2(Y,X)\).<br>
+      <b>\(\eta^2\)</b> captures <i>any</i> functional dependence of \(Y\) on \(X\), and is asymmetric in general: \(\eta^2_{Y|X} \neq \eta^2_{X|Y}\).
+      <p class="hint">Rule of thumb: if \(\eta^2\) is much larger than \(\rho^2\), the relation is strongly monotone but not linear — a transformation (log, square root) may linearise it.</p>
+    </div>
+  </div>
+
+  <div class="card rem">
+    <span class="tag">Seed of the analysis of variance</span><br>
+    The decomposition \(\sigma_Y^2 = \text{within} + \text{between}\) is the identity on which ANOVA, \(R^2\) in regression, and every variance-based clustering criterion are built. It is the most reused identity of inferential statistics.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 9 — REGRESSION LINE =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap">
+  <h2><span class="num">8</span>The least squares regression line</h2>
+  <p>When the association is strong and roughly linear, the conditional means are well approximated by a line. Click <b>Next step</b> to build it.</p>
+
+  <div class="card">
+    <svg id="regSvg" class="chart-svg" viewBox="0 0 560 320"></svg>
+    <div style="display:flex; gap:.6rem; justify-content:center; align-items:center; margin-top:.6rem; flex-wrap:wrap;">
+      <button id="regReset">↺ Reset</button>
+      <button class="primary step-btn" id="regNext">Next step →</button>
+      <span class="hint" id="regStepLabel">Step 0 / 4</span>
+    </div>
+    <div class="chain-info" id="regNote"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Least squares line</span><br>
+      \[
+        \hat y \;=\; a\,x + b, \qquad
+        a = \frac{\operatorname{Cov}(X,Y)}{\operatorname{Var}(X)}, \qquad
+        b = \bar Y - a\,\bar X .
+      \]
+      <p class="hint">The line always passes through the centroid \((\bar X, \bar Y)\). Here \(a \approx 4.68/1.54 \approx 3.04\) and \(b \approx 11.30 - 3.04 \times 2.40 \approx 4.01\), so \(\hat y = 3.04\,x + 4.01\).</p>
+    </div>
+    <div class="card prop">
+      <span class="tag">Quality of the fit</span><br>
+      \[
+        R^2 \;=\; \rho^2(X,Y) \;=\; 0.573 .
+      \]
+      <p class="hint">The line explains \(57.3\%\) of the variance of \(Y\). The residual variance is \(\sigma_Y^2(1-\rho^2) \approx 24.81 \times 0.427 \approx 10.60\), which is the within-group variance: the line leaves exactly the within-group dispersion unexplained.</p>
+    </div>
+  </div>
+
+  <div class="card warn">
+    <span class="tag">Do not extrapolate</span><br>
+    The line \(\hat y = 3.04\,x + 4.01\) is fitted on \(x \in \{1,2,4\}\). Evaluating it at \(x = 64\) (a node with 64 GPUs) is meaningless — the linear relation may saturate, and the line has never seen such values. Prediction outside the observed range of \(X\) is an extrapolation, not a prediction.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 10 — SUMMARY =================== -->
+<section class="slide" data-part="Chapter 2.5 · Session 5">
+<div class="wrap">
+  <h2><span class="num">✓</span>Summary of Session 5</h2>
+  <div class="card">
+    <b>Bivariate tools at a glance</b>
+    <ul class="sumlist" style="margin-top:.4rem;">
+      <li><b>Contingency table</b> — cross-tabulates the pairs \((x_i, y_j)\); margins give the marginal distributions of \(X\) and \(Y\) separately.</li>
+      <li><b>Scatter plot</b> — the mandatory first figure. Three shapes: functional, independent, intermediate. Always drawn <i>before</i> any coefficient.</li>
+      <li><b>Covariance</b> \(\operatorname{Cov}(X,Y) = \overline{xy} - \bar X\bar Y\) — direction of association, in the product of units. \(\operatorname{Cov}(X,X) = \operatorname{Var}(X)\).</li>
+      <li><b>Pearson's correlation</b> \(\rho = \operatorname{Cov}(X,Y)/(\sigma_X\sigma_Y)\) — dimensionless, in \([-1,1]\), invariant to change of unit. \(\rho^2\) = fraction of variance of \(Y\) explained linearly by \(X\).</li>
+      <li><b>Conditional distributions</b> — the distribution of \(Y\) at each value of \(X\); their means give the regression curve, their variances the regression corridor.</li>
+      <li><b>Variance decomposition</b> \(\sigma_Y^2 = \text{within} + \text{between}\) — with the correlation ratio \(\eta^2 = \text{between}/\text{total}\).</li>
+      <li><b>Least squares line</b> \(\hat y = a x + b\), \(a = \operatorname{Cov}/\operatorname{Var}(X)\), \(b = \bar Y - a\bar X\); it passes through the centroid; \(R^2 = \rho^2\).</li>
+    </ul>
+  </div>
+  <div class="card warn">
+    <span class="tag">Common mistakes</span>
+    <ul class="sumlist">
+      <li><b>Confusing covariance and correlation.</b> The covariance depends on units and has no intrinsic meaning; the correlation is the comparable number.</li>
+      <li><b>Reading \(\rho = 0\) as independence.</b> It means no <i>linear</i> association; a U-shape has \(\rho = 0\) but the characters are strongly related.</li>
+      <li><b>Confusing association and causation.</b> A positive \(\rho\) says nothing about which variable causes which — or whether a third variable drives both.</li>
+      <li><b>Interpreting \(\rho^2\) as "percentage of data explained".</b> It is the percentage of <i>variance</i> of \(Y\) explained linearly by \(X\), not of observations.</li>
+      <li><b>Using \(\rho\) on a non-linear relation.</b> Use the correlation ratio \(\eta^2\), or transform the data first.</li>
+      <li><b>Extrapolating the regression line.</b> A prediction is valid only inside the observed range of \(X\).</li>
+    </ul>
+  </div>
+  <p class="sub" style="text-align:center; margin-top:1rem;">
+    End of Chapter 2.5. Next session (Chapter 3): introduction to probability — sample spaces, events, Kolmogorov's axioms.
+  </p>
+</div>
+</section>
+
+</div>
+
+<nav class="bottom">
+  <button id="prev">← Previous</button>
+  <div id="dots"></div>
+  <button id="next" class="primary">Next →</button>
+</nav>
+
+<script>
+/* ---------- Slide engine ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const dots=document.getElementById('dots');
+slides.forEach((s,i)=>{const d=document.createElement('span');d.onclick=()=>go(i);dots.appendChild(d)});
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  [...dots.children].forEach((d,k)=>d.classList.toggle('active',k===cur));
+  document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('part').textContent='Probability and Statistics 1 · '+slides[cur].dataset.part;
+  slides[cur].scrollTop=0;
+  document.getElementById('prev').style.visibility=cur?'visible':'hidden';
+  document.getElementById('next').style.visibility=cur<slides.length-1?'visible':'hidden';
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  if(e.key==='f'||e.key==='F'){
+    if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+
+/* ---------- KaTeX ---------- */
+function typeset(){
+  if(window.renderMathInElement){
+    renderMathInElement(document.body,{delimiters:[
+      {left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+  }
+}
+window.addEventListener('load',()=>{typeset();go(0)});
+go(0);
+
+/* =================================================================
+   Shared helpers
+   ================================================================= */
+function svgEl(tag, attrs){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function clearSvg(svg){ while(svg.firstChild) svg.removeChild(svg.firstChild); }
+
+/* =================================================================
+   SLIDE 5 — Interactive contingency table + covariance
+   ================================================================= */
+const CT_X=[1,2,4];
+const CT_Y=[5,10,15,20];
+const DEF_CT=[[20,10,0,0],[8,15,12,0],[0,5,18,12]];
+
+function buildCT(){
+  const tbody=document.getElementById('ctBody');
+  tbody.innerHTML='';
+  CT_X.forEach((x,i)=>{
+    const tr=document.createElement('tr');
+    let html=`<td>X = ${x}</td>`;
+    CT_Y.forEach((_,j)=>{
+      html+=`<td><input class="num-in" type="number" min="0" step="1" value="${DEF_CT[i][j]}" id="ct${i}${j}"></td>`;
+    });
+    html+=`<td id="rowSum${i}"><b>${DEF_CT[i].reduce((a,b)=>a+b,0)}</b></td>`;
+    tr.innerHTML=html;
+    tbody.appendChild(tr);
+  });
+  CT_X.forEach((_,i)=>CT_Y.forEach((_,j)=>{
+    document.getElementById(`ct${i}${j}`).addEventListener('input',updateCT);
+  }));
+  updateCT();
+}
+
+function updateCT(){
+  const vals=[[],[],[]];
+  let n=0;
+  for(let i=0;i<3;i++) for(let j=0;j<4;j++){
+    const v=Math.max(0,+document.getElementById(`ct${i}${j}`).value||0);
+    vals[i].push(v); n+=v;
+  }
+  if(n===0){
+    ['ctXbar','ctYbar','ctVarX','ctVarY','ctCov','ctRho','ctRho2'].forEach(id=>document.getElementById(id).textContent='—');
+    return;
+  }
+  const rowSums=vals.map(r=>r.reduce((a,b)=>a+b,0));
+  const colSums=[0,1,2,3].map(j=>vals[0][j]+vals[1][j]+vals[2][j]);
+  CT_X.forEach((_,i)=>document.getElementById('rowSum'+i).textContent=rowSums[i]);
+  colSums.forEach((c,j)=>document.getElementById('ctCol'+j).textContent=c);
+  document.getElementById('ctN').textContent=n;
+
+  const xbar=(CT_X[0]*rowSums[0]+CT_X[1]*rowSums[1]+CT_X[2]*rowSums[2])/n;
+  const ybar=(CT_Y[0]*colSums[0]+CT_Y[1]*colSums[1]+CT_Y[2]*colSums[2]+CT_Y[3]*colSums[3])/n;
+
+  let ex2=0,ey2=0,exy=0;
+  for(let i=0;i<3;i++) for(let j=0;j<4;j++){
+    ex2+=vals[i][j]*CT_X[i]*CT_X[i];
+    ey2+=vals[i][j]*CT_Y[j]*CT_Y[j];
+    exy+=vals[i][j]*CT_X[i]*CT_Y[j];
+  }
+  ex2/=n; ey2/=n; exy/=n;
+  const varX=Math.max(0, ex2-xbar*xbar);
+  const varY=Math.max(0, ey2-ybar*ybar);
+  const cov=exy-xbar*ybar;
+  const rho=(varX>0&&varY>0)?cov/Math.sqrt(varX*varY):0;
+
+  document.getElementById('ctXbar').textContent=xbar.toFixed(2);
+  document.getElementById('ctYbar').textContent=ybar.toFixed(2);
+  document.getElementById('ctVarX').textContent=varX.toFixed(2);
+  document.getElementById('ctVarY').textContent=varY.toFixed(2);
+  document.getElementById('ctCov').textContent=cov.toFixed(2);
+  document.getElementById('ctRho').textContent=rho.toFixed(3);
+  document.getElementById('ctRho2').textContent=(rho*rho).toFixed(3);
+}
+
+function resetCT(){
+  CT_X.forEach((_,i)=>CT_Y.forEach((_,j)=>{
+    document.getElementById(`ct${i}${j}`).value=DEF_CT[i][j];
+  }));
+  updateCT();
+}
+buildCT();
+document.getElementById('ctReset').onclick=resetCT;
+
+/* =================================================================
+   SLIDE 4 — Scatter plot shapes
+   ================================================================= */
+const INTERMEDIATE_POINTS=[
+  {x:1,y:5,n:20},{x:1,y:10,n:10},
+  {x:2,y:5,n:8},{x:2,y:10,n:15},{x:2,y:15,n:12},
+  {x:4,y:10,n:5},{x:4,y:15,n:18},{x:4,y:20,n:12}
+];
+
+function buildFunctional(){
+  const pts=[];
+  for(let i=0;i<15;i++){
+    const x=0.5+i*0.25;
+    pts.push({x, y:2*x+1 + Math.sin(i*1.7)*0.15, n:1});
+  }
+  return pts;
+}
+function buildIndependent(){
+  let seed=7;
+  const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  const pts=[];
+  for(let i=0;i<30;i++) pts.push({x:0.5+rnd()*3.5, y:rnd()*18+2, n:1});
+  return pts;
+}
+
+function drawScatterPoints(svg, pts, xLabel, yLabel, xRange, yRange){
+  clearSvg(svg);
+  const W=560, H=320, L=55, R=530, T=25, B=285;
+  const [xMin,xMax]=xRange, [yMin,yMax]=yRange;
+  const xToPx=v=>L+(v-xMin)/(xMax-xMin)*(R-L);
+  const yToPx=v=>B-(v-yMin)/(yMax-yMin)*(B-T);
+
+  // grid
+  for(let t=0;t<=4;t++){
+    const xv=xMin+(xMax-xMin)*t/4;
+    const px=xToPx(xv);
+    svg.appendChild(svgEl('line',{x1:px,x2:px,y1:T,y2:B,stroke:'var(--line)','stroke-width':0.5}));
+    const tx=svgEl('text',{x:px,y:B+18,'text-anchor':'middle','font-size':11,fill:'var(--muted)'});
+    tx.textContent=xv.toFixed(1);
+    svg.appendChild(tx);
+  }
+  for(let t=0;t<=4;t++){
+    const yv=yMin+(yMax-yMin)*t/4;
+    const py=yToPx(yv);
+    svg.appendChild(svgEl('line',{x1:L,x2:R,y1:py,y2:py,stroke:'var(--line)','stroke-width':0.5}));
+    const ty=svgEl('text',{x:L-8,y:py+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'});
+    ty.textContent=yv.toFixed(1);
+    svg.appendChild(ty);
+  }
+
+  // axes
+  svg.appendChild(svgEl('line',{x1:L,x2:R,y1:B,y2:B,stroke:'var(--muted)','stroke-width':1.2}));
+  svg.appendChild(svgEl('line',{x1:L,x2:L,y1:T,y2:B,stroke:'var(--muted)','stroke-width':1.2}));
+
+  // points
+  pts.forEach(p=>{
+    const r = p.n ? 4 + Math.sqrt(p.n)*1.7 : 5;
+    const circle=svgEl('circle',{
+      cx:xToPx(p.x), cy:yToPx(p.y), r,
+      fill:'var(--blue)', 'fill-opacity':0.55,
+      stroke:'var(--blue)', 'stroke-width':1.2
+    });
+    svg.appendChild(circle);
+  });
+
+  // labels
+  const xl=svgEl('text',{x:(L+R)/2,y:H-5,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-weight':600});
+  xl.textContent=xLabel;
+  svg.appendChild(xl);
+  const yl=svgEl('text',{x:15,y:(T+B)/2,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-weight':600,transform:`rotate(-90 15 ${(T+B)/2})`});
+  yl.textContent=yLabel;
+  svg.appendChild(yl);
+}
+
+function showScatter(mode){
+  const svg=document.getElementById('scatterSvg');
+  document.querySelectorAll('#shapeFunctional,#shapeIndependent,#shapeIntermediate').forEach(b=>b.classList.remove('on'));
+  if(mode==='functional'){
+    drawScatterPoints(svg, buildFunctional(), 'X', 'Y', [0,4.5], [0,10]);
+    document.getElementById('shapeFunctional').classList.add('on');
+    document.getElementById('scatterNote').innerHTML='<b>Functional:</b> the points align on a curve. Here \(Y \\approx 2X + 1\): \(Y\) is a function of \(X\), and \\(\\rho \\approx 1\\).';
+  } else if(mode==='independent'){
+    drawScatterPoints(svg, buildIndependent(), 'X', 'Y', [0,4.5], [0,22]);
+    document.getElementById('shapeIndependent').classList.add('on');
+    document.getElementById('scatterNote').innerHTML='<b>Independent:</b> no visible orientation. Knowing \(X\) does not change what we expect of \(Y\). \\(\\rho \\approx 0\\).';
+  } else {
+    drawScatterPoints(svg, INTERMEDIATE_POINTS, 'Number of GPUs per node (X)', 'Throughput (samples/ms, Y)', [0,5], [0,23]);
+    document.getElementById('shapeIntermediate').classList.add('on');
+    document.getElementById('scatterNote').innerHTML='<b>Intermediate:</b> a clear tendency (more GPUs ↔ higher throughput) but noisy. The marker area is proportional to the count \(n_{ij}\). This is the shape of Table 2.1.';
+  }
+  typeset();
+}
+document.getElementById('shapeFunctional').onclick=()=>showScatter('functional');
+document.getElementById('shapeIndependent').onclick=()=>showScatter('independent');
+document.getElementById('shapeIntermediate').onclick=()=>showScatter('intermediate');
+showScatter('intermediate');
+
+/* =================================================================
+   SLIDE 6 — Correlation slider
+   ================================================================= */
+function generateCorrelationPoints(rho, n=80, seed=42){
+  let s=seed;
+  const rand=()=>{ s=(s*1103515245+12345)%2147483648; return s/2147483648; };
+  const xs=[], ys=[];
+  for(let i=0;i<n;i++){
+    const u1=Math.max(1e-4,rand());
+    const u2=rand();
+    const z1=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+    const z2=Math.sqrt(-2*Math.log(u1))*Math.sin(2*Math.PI*u2);
+    xs.push(z1);
+    ys.push(rho*z1 + Math.sqrt(1-rho*rho)*z2);
+  }
+  return {xs, ys};
+}
+
+function drawCorrelation(){
+  const rhoTarget=+document.getElementById('rhoSlider').value/100;
+  document.getElementById('rhoVal').textContent=rhoTarget.toFixed(2);
+
+  const {xs, ys}=generateCorrelationPoints(rhoTarget, 80, 42);
+  const n=xs.length;
+  const xbar=xs.reduce((a,b)=>a+b,0)/n;
+  const ybar=ys.reduce((a,b)=>a+b,0)/n;
+  let sxy=0, sxx=0, syy=0;
+  for(let i=0;i<n;i++){
+    sxy+=(xs[i]-xbar)*(ys[i]-ybar);
+    sxx+=(xs[i]-xbar)**2;
+    syy+=(ys[i]-ybar)**2;
+  }
+  const rhoActual=sxy/Math.sqrt(sxx*syy);
+
+  // draw
+  const svg=document.getElementById('corrSvg');
+  clearSvg(svg);
+  const W=560, H=320, L=55, R=530, T=25, B=285;
+  const xMin=Math.min(...xs)-0.5, xMax=Math.max(...xs)+0.5;
+  const yMin=Math.min(...ys)-0.5, yMax=Math.max(...ys)+0.5;
+  const xToPx=v=>L+(v-xMin)/(xMax-xMin)*(R-L);
+  const yToPx=v=>B-(v-yMin)/(yMax-yMin)*(B-T);
+
+  for(let t=0;t<=4;t++){
+    const px=L+(R-L)*t/4;
+    svg.appendChild(svgEl('line',{x1:px,x2:px,y1:T,y2:B,stroke:'var(--line)','stroke-width':0.5}));
+    const py=T+(B-T)*t/4;
+    svg.appendChild(svgEl('line',{x1:L,x2:R,y1:py,y2:py,stroke:'var(--line)','stroke-width':0.5}));
+  }
+  svg.appendChild(svgEl('line',{x1:L,x2:R,y1:B,y2:B,stroke:'var(--muted)','stroke-width':1.2}));
+  svg.appendChild(svgEl('line',{x1:L,x2:L,y1:T,y2:B,stroke:'var(--muted)','stroke-width':1.2}));
+
+  // regression line
+  const slope=sxy/sxx;
+  const intercept=ybar-slope*xbar;
+  const x1=xMin, x2=xMax;
+  const y1=slope*x1+intercept, y2=slope*x2+intercept;
+  svg.appendChild(svgEl('line',{
+    x1:xToPx(x1), y1:yToPx(y1), x2:xToPx(x2), y2:yToPx(y2),
+    stroke:'var(--c2)', 'stroke-width':2, 'stroke-dasharray':'6,4'
+  }));
+
+  // points
+  for(let i=0;i<n;i++){
+    svg.appendChild(svgEl('circle',{
+      cx:xToPx(xs[i]), cy:yToPx(ys[i]), r:4.2,
+      fill:'var(--blue)', 'fill-opacity':0.55,
+      stroke:'var(--blue)', 'stroke-width':1
+    }));
+  }
+
+  const note=document.getElementById('corrNote');
+  const abs=Math.abs(rhoActual);
+  let qual;
+  if(abs<0.15) qual='very weak / null linear association';
+  else if(abs<0.4) qual='weak';
+  else if(abs<0.7) qual='moderate';
+  else if(abs<0.9) qual='strong';
+  else qual='very strong';
+  note.innerHTML=`Actual \\(\\rho \\approx ${rhoActual.toFixed(3)}\\) — ${qual}. The dashed line is the least squares fit.`;
+  typeset();
+}
+document.getElementById('rhoSlider').oninput=drawCorrelation;
+drawCorrelation();
+
+/* =================================================================
+   SLIDE 7 — Conditional distributions bar charts
+   ================================================================= */
+function drawConditional(){
+  const svg=document.getElementById('condSvg');
+  clearSvg(svg);
+  const W=560, H=240;
+  const panels=[
+    {x:1, probs:[20/30, 10/30, 0, 0], mean:6.67},
+    {x:2, probs:[8/35, 15/35, 12/35, 0], mean:10.57},
+    {x:4, probs:[0, 5/35, 18/35, 12/35], mean:16.00}
+  ];
+  const panelW=170, gap=15, startX=15;
+  const baseY=200, topY=45, maxBarH=baseY-topY;
+
+  panels.forEach((p, pi)=>{
+    const px=startX + pi*(panelW+gap);
+    // title
+    const title=svgEl('text',{x:px+panelW/2, y:28, 'text-anchor':'middle','font-size':13,fill:'var(--blue)','font-weight':700});
+    title.textContent=`Y | X = ${p.x}`;
+    svg.appendChild(title);
+
+    // baseline
+    svg.appendChild(svgEl('line',{x1:px, x2:px+panelW, y1:baseY, y2:baseY, stroke:'var(--muted)','stroke-width':1}));
+
+    // bars
+    const barW=30, innerGap=6;
+    const totalW=4*barW+3*innerGap;
+    const startBarX=px+(panelW-totalW)/2;
+    p.probs.forEach((prob, j)=>{
+      const bx=startBarX + j*(barW+innerGap);
+      const bh=prob*maxBarH;
+      const color = j<=1 ? 'var(--c1)' : (j===2 ? 'var(--c3)' : 'var(--c4)');
+      svg.appendChild(svgEl('rect',{
+        x:bx, y:baseY-bh, width:barW, height:bh,
+        fill:color, 'fill-opacity':0.85, rx:3
+      }));
+      // probability label
+      if(prob>0.05){
+        const t=svgEl('text',{x:bx+barW/2, y:baseY-bh-4, 'text-anchor':'middle','font-size':10,fill:'var(--ink)','font-weight':600});
+        t.textContent=(prob*100).toFixed(0)+'%';
+        svg.appendChild(t);
+      }
+      // Y value label
+      const yt=svgEl('text',{x:bx+barW/2, y:baseY+16, 'text-anchor':'middle','font-size':10,fill:'var(--muted)'});
+      yt.textContent=CT_Y[j];
+      svg.appendChild(yt);
+    });
+
+    // conditional mean marker
+    const meanY = baseY - 18;
+    svg.appendChild(svgEl('line',{
+      x1:px+5, x2:px+panelW-5, y1:meanY, y2:meanY,
+      stroke:'var(--c2)', 'stroke-width':1.5, 'stroke-dasharray':'4,3'
+    }));
+    const ml=svgEl('text',{x:px+panelW/2, y:meanY-5, 'text-anchor':'middle','font-size':10,fill:'var(--c2)','font-weight':700});
+    ml.textContent=`mean = ${p.mean.toFixed(2)}`;
+    svg.appendChild(ml);
+  });
+  // shared label
+  const yl=svgEl('text',{x:15, y:H-10, 'text-anchor':'start','font-size':11,fill:'var(--muted)'});
+  yl.textContent='Frequency of each throughput value (Y), given the GPU count (X).';
+  svg.appendChild(yl);
+}
+drawConditional();
+
+/* =================================================================
+   SLIDE 8 — Variance decomposition bar
+   ================================================================= */
+function drawVarDecomp(){
+  const svg=document.getElementById('varDecompSvg');
+  clearSvg(svg);
+  const W=560, H=140;
+  const L=30, R=530, T=40, B=100;
+  const within=10.45, between=14.35, total=within+between;
+  const wRatio=within/total;
+  const totalW=R-L;
+
+  // within segment
+  svg.appendChild(svgEl('rect',{
+    x:L, y:T, width:totalW*wRatio, height:B-T,
+    fill:'var(--c1)', 'fill-opacity':0.85, rx:4
+  }));
+  // between segment
+  svg.appendChild(svgEl('rect',{
+    x:L+totalW*wRatio, y:T, width:totalW*(1-wRatio), height:B-T,
+    fill:'var(--c3)', 'fill-opacity':0.85, rx:4
+  }));
+
+  // labels
+  const lw=svgEl('text',{x:L+totalW*wRatio/2, y:(T+B)/2+5, 'text-anchor':'middle','font-size':14,fill:'#fff','font-weight':700});
+  lw.textContent=`within ${within.toFixed(2)}`;
+  svg.appendChild(lw);
+  const lb=svgEl('text',{x:L+totalW*wRatio + totalW*(1-wRatio)/2, y:(T+B)/2+5, 'text-anchor':'middle','font-size':14,fill:'#fff','font-weight':700});
+  lb.textContent=`between ${between.toFixed(2)}`;
+  svg.appendChild(lb);
+
+  // axis labels
+  svg.appendChild(svgEl('line',{x1:L,x2:R,y1:B+5,y2:B+5,stroke:'var(--muted)','stroke-width':1}));
+  const t1=svgEl('text',{x:L, y:B+22, 'text-anchor':'start','font-size':11,fill:'var(--muted)'});
+  t1.textContent='0';
+  svg.appendChild(t1);
+  const t2=svgEl('text',{x:R, y:B+22, 'text-anchor':'end','font-size':11,fill:'var(--muted)'});
+  t2.textContent=`σ²_Y ≈ ${total.toFixed(2)}`;
+  svg.appendChild(t2);
+
+  // eta squared annotation
+  const eta=between/total;
+  const annot=svgEl('text',{x:(L+R)/2, y:T-12, 'text-anchor':'middle','font-size':13,fill:'var(--ink)','font-weight':700});
+  annot.textContent=`η² = between / total ≈ ${eta.toFixed(3)}`;
+  svg.appendChild(annot);
+}
+drawVarDecomp();
+
+/* =================================================================
+   SLIDE 9 — Regression step-by-step
+   ================================================================= */
+const REG_POINTS=INTERMEDIATE_POINTS.map(p=>({x:p.x, y:p.y, n:p.n}));
+// Weighted least squares for the grouped points
+const REG_XBAR=2.40, REG_YBAR=11.30;
+const REG_SLOPE=4.68/1.54, REG_INTERCEPT=REG_YBAR-REG_SLOPE*REG_XBAR;
+const REG_R2=0.573;
+
+function drawRegression(step){
+  const svg=document.getElementById('regSvg');
+  clearSvg(svg);
+  const W=560, H=320, L=55, R=530, T=25, B=285;
+  const xMin=0, xMax=5;
+  const yMin=0, yMax=23;
+  const xToPx=v=>L+(v-xMin)/(xMax-xMin)*(R-L);
+  const yToPx=v=>B-(v-yMin)/(yMax-yMin)*(B-T);
+
+  for(let t=0;t<=4;t++){
+    const px=L+(R-L)*t/4;
+    svg.appendChild(svgEl('line',{x1:px,x2:px,y1:T,y2:B,stroke:'var(--line)','stroke-width':0.5}));
+    const tx=svgEl('text',{x:px,y:B+18,'text-anchor':'middle','font-size':11,fill:'var(--muted)'});
+    tx.textContent=(xMin+(xMax-xMin)*t/4).toFixed(1);
+    svg.appendChild(tx);
+  }
+  for(let t=0;t<=4;t++){
+    const py=T+(B-T)*t/4;
+    svg.appendChild(svgEl('line',{x1:L,x2:R,y1:py,y2:py,stroke:'var(--line)','stroke-width':0.5}));
+    const ty=svgEl('text',{x:L-8,y:py+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'});
+    ty.textContent=(yMin+(yMax-yMin)*t/4).toFixed(0);
+    svg.appendChild(ty);
+  }
+  svg.appendChild(svgEl('line',{x1:L,x2:R,y1:B,y2:B,stroke:'var(--muted)','stroke-width':1.2}));
+  svg.appendChild(svgEl('line',{x1:L,x2:L,y1:T,y2:B,stroke:'var(--muted)','stroke-width':1.2}));
+
+  // points (weighted size)
+  REG_POINTS.forEach(p=>{
+    const r=4+Math.sqrt(p.n)*1.7;
+    svg.appendChild(svgEl('circle',{
+      cx:xToPx(p.x), cy:yToPx(p.y), r,
+      fill:'var(--blue)', 'fill-opacity':0.55,
+      stroke:'var(--blue)', 'stroke-width':1.2
+    }));
+  });
+
+  // step >= 1: centroid
+  if(step>=1){
+    svg.appendChild(svgEl('line',{
+      x1:xToPx(REG_XBAR)-10, x2:xToPx(REG_XBAR)+10,
+      y1:yToPx(REG_YBAR), y2:yToPx(REG_YBAR),
+      stroke:'var(--c4)','stroke-width':2
+    }));
+    svg.appendChild(svgEl('line',{
+      x1:xToPx(REG_XBAR), x2:xToPx(REG_XBAR),
+      y1:yToPx(REG_YBAR)-10, y2:yToPx(REG_YBAR)+10,
+      stroke:'var(--c4)','stroke-width':2
+    }));
+    const t=svgEl('text',{x:xToPx(REG_XBAR)+12, y:yToPx(REG_YBAR)-8, 'font-size':11, fill:'var(--c4)','font-weight':700});
+    t.textContent=`(X̄, Ȳ) = (${REG_XBAR.toFixed(2)}, ${REG_YBAR.toFixed(2)})`;
+    svg.appendChild(t);
+  }
+
+  // step >= 2: regression line
+  if(step>=2){
+    const x1=xMin, x2=xMax;
+    const y1=REG_SLOPE*x1+REG_INTERCEPT;
+    const y2=REG_SLOPE*x2+REG_INTERCEPT;
+    svg.appendChild(svgEl('line',{
+      x1:xToPx(x1), y1:yToPx(y1), x2:xToPx(x2), y2:yToPx(y2),
+      stroke:'var(--c2)','stroke-width':2.5
+    }));
+    const t=svgEl('text',{x:xToPx(4.5), y:yToPx(REG_SLOPE*4.5+REG_INTERCEPT)-10, 'text-anchor':'end','font-size':11, fill:'var(--c2)','font-weight':700});
+    t.textContent=`ŷ = ${REG_SLOPE.toFixed(2)}x + ${REG_INTERCEPT.toFixed(2)}`;
+    svg.appendChild(t);
+  }
+
+  // step >= 3: residuals
+  if(step>=3){
+    REG_POINTS.forEach(p=>{
+      const yhat=REG_SLOPE*p.x+REG_INTERCEPT;
+      svg.appendChild(svgEl('line',{
+        x1:xToPx(p.x), x2:xToPx(p.x),
+        y1:yToPx(p.y), y2:yToPx(yhat),
+        stroke:'var(--red)','stroke-width':1.2, 'stroke-dasharray':'3,2', 'opacity':0.7
+      }));
+    });
+  }
+
+  // step >= 4: R² annotation
+  if(step>=4){
+    const box=svgEl('rect',{x:355, y:35, width:170, height:56, rx:8, fill:'var(--card)', stroke:'var(--blue)','stroke-width':1.5});
+    svg.appendChild(box);
+    const t1=svgEl('text',{x:440, y:58, 'text-anchor':'middle','font-size':13, fill:'var(--ink)','font-weight':700});
+    t1.textContent=`R² = ρ² ≈ ${REG_R2.toFixed(3)}`;
+    svg.appendChild(t1);
+    const t2=svgEl('text',{x:440, y:78, 'text-anchor':'middle','font-size':11, fill:'var(--muted)'});
+    t2.textContent=`≈ ${(REG_R2*100).toFixed(1)}% of variance explained`;
+    svg.appendChild(t2);
+  }
+
+  // labels
+  const xl=svgEl('text',{x:(L+R)/2, y:H-5, 'text-anchor':'middle','font-size':12, fill:'var(--ink)','font-weight':600});
+  xl.textContent='Number of GPUs per node (X)';
+  svg.appendChild(xl);
+  const yl=svgEl('text',{x:15, y:(T+B)/2, 'text-anchor':'middle','font-size':12, fill:'var(--ink)','font-weight':600, transform:`rotate(-90 15 ${(T+B)/2})`});
+  yl.textContent='Throughput (samples/ms, Y)';
+  svg.appendChild(yl);
+
+  document.getElementById('regStepLabel').textContent=`Step ${step} / 4`;
+  const notes=[
+    '20 nodes: the scatter plot of Table 2.1. Next: the centroid.',
+    'The centroid (\u0304X, \u0304Y) = (2.40, 11.30). Every least squares line passes through it — an important constraint. Next: the line.',
+    'The least squares line ŷ = 3.04x + 4.01. Slope a = Cov/Var(X) ≈ 3.04; intercept b = Ȳ − aX̄ ≈ 4.01. Next: residuals.',
+    'Residuals (vertical dashed lines) are the differences y − ŷ. The line minimises the sum of their squares — hence "least squares". Next: R².',
+    `R² = ρ² ≈ ${REG_R2.toFixed(3)}: about ${(REG_R2*100).toFixed(1)}% of the variance of throughput is explained by the GPU count. The remaining ${((1-REG_R2)*100).toFixed(1)}% is the within-group variance.`
+  ];
+  document.getElementById('regNote').textContent=notes[step];
+}
+
+let regStep=0;
+drawRegression(0);
+document.getElementById('regNext').onclick=()=>{
+  regStep=Math.min(4, regStep+1);
+  drawRegression(regStep);
+};
+document.getElementById('regReset').onclick=()=>{
+  regStep=0;
+  drawRegression(0);
+};
+
+/* =================================================================
+   Dark-mode redraw
+   ================================================================= */
+if(window.matchMedia){
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{
+    showScatter(document.querySelector('#shapeFunctional.on')?'functional':
+                document.querySelector('#shapeIndependent.on')?'independent':'intermediate');
+    drawCorrelation();
+    drawConditional();
+    drawVarDecomp();
+    drawRegression(regStep);
+  });
+}
+</script>
+</body>
+</html>
