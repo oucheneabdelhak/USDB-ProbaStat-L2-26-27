@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability and Statistics 1 — Chapter 3 · Session 6</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1f2a44; --muted:#5d6b88;
+  --blue:#2f5fa8; --blue-soft:#e8f0fc; --green:#2e7d5b; --green-soft:#e6f4ed;
+  --purple:#6b4fa3; --purple-soft:#efeaf8; --orange:#c26a1b; --orange-soft:#fdf0e1;
+  --red:#b83b4a; --line:#dfe5f1;
+  --c1:#2f5fa8; --c2:#e08a3c; --c3:#3fa37a; --c4:#9a6bc4;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#121826;--card:#1b2336;--ink:#e6ebf7;--muted:#9aa8c7;--blue:#7aa7ee;--blue-soft:#202c47;
+  --green:#6cc79e;--green-soft:#1d3329;--purple:#b79af0;--purple-soft:#2a2342;--orange:#f0a766;--orange-soft:#3a2a1a;--line:#2c3856;--red:#ef7f8c}
+}
+html{ font-size: clamp(17px, 1.25vmin + 8px, 30px); }
+*{ box-sizing:border-box; }
+html, body{ height:100%; margin:0; }
+body{
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink);
+  font-size:1rem; line-height:1.55; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+#progress{ position:fixed; top:0; left:0; height:5px; width:0;
+  background:linear-gradient(90deg,var(--blue),var(--c3)); transition:width .35s; z-index:10; }
+header.top{ position:fixed; top:5px; left:0; right:0; display:flex;
+  justify-content:space-between; align-items:center;
+  padding:.55rem clamp(1rem, 3vw, 2.5rem); font-size:.82rem; color:var(--muted);
+  z-index:5; gap:1rem; }
+#deck{ position:absolute; inset: clamp(42px, 6vh, 64px) 0 clamp(64px, 8vh, 96px) 0; overflow:hidden; }
+.slide{ position:absolute; inset:0; overflow-y:auto;
+  padding: clamp(1rem, 2.4vh, 1.8rem) clamp(1.2rem, 4vw, 4rem) 2.5rem;
+  opacity:0; pointer-events:none; transform:translateX(30px);
+  transition:opacity .35s, transform .35s; }
+.slide.active{ opacity:1; pointer-events:auto; transform:none; }
+.wrap{ max-width:min(1500px, 95vw); margin:0 auto; }
+h1{ font-size:2.6rem; margin:.2em 0; letter-spacing:-.02em; line-height:1.1; }
+h2{ font-size:1.85rem; margin:0 0 .55em; letter-spacing:-.01em; line-height:1.2; }
+h2 .num{ display:inline-block; background:var(--blue); color:#fff;
+  border-radius:.35rem; padding:0 .55em; margin-right:.4em;
+  font-size:.62em; vertical-align:middle; }
+.sub{ color:var(--muted); font-size:1.08rem; }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:1rem;
+  padding: clamp(.85rem, 1.5vh, 1.2rem) clamp(1.05rem, 1.8vw, 1.5rem);
+  margin: clamp(.65rem, 1.1vh, 1rem) 0; box-shadow:0 2px 10px rgba(30,50,90,.05); }
+.def  { border-left:5px solid var(--blue);   background:var(--blue-soft); }
+.ex   { border-left:5px solid var(--green);  background:var(--green-soft); }
+.prop { border-left:5px solid var(--purple); background:var(--purple-soft); }
+.rem  { border-left:5px solid var(--orange); background:var(--orange-soft); }
+.warn { border-left:5px solid var(--red);    background:#fef2f2; }
+@media (prefers-color-scheme: dark){ .warn{ background:#2a1a1a; } }
+.tag{ display:inline-block; font-weight:700; font-size:.72rem; letter-spacing:.06em;
+  text-transform:uppercase; margin-bottom:.35em; padding:.1em .65em;
+  border-radius:.4rem; color:#fff; }
+.def  .tag{ background:var(--blue); }
+.ex   .tag{ background:var(--green); }
+.prop .tag{ background:var(--purple); }
+.rem  .tag{ background:var(--orange); }
+.warn .tag{ background:var(--red); }
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap: clamp(.7rem, 1.2vw, 1.1rem); }
+.grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap: clamp(.7rem, 1.2vw, 1.1rem); }
+@media(max-width:820px){ .grid2, .grid3{ grid-template-columns:1fr; } h1{ font-size:2rem; } h2{ font-size:1.5rem; } }
+button{ font:inherit; cursor:pointer; border:1px solid var(--blue);
+  background:var(--card); color:var(--blue); padding:.45rem .9rem;
+  border-radius:.6rem; transition:.15s; font-size:.92rem; }
+button:hover{ background:var(--blue); color:#fff; }
+button.primary{ background:var(--blue); color:#fff; }
+button.primary:hover{ filter:brightness(1.1); }
+button.on{ background:var(--blue); color:#fff; }
+.hidden{ display:none; }
+nav.bottom{ position:fixed; bottom:0; left:0; right:0; height: clamp(64px, 8vh, 96px);
+  display:flex; align-items:center; justify-content:center;
+  gap: clamp(.8rem, 2vw, 1.6rem); padding: 0 clamp(1rem, 3vw, 2.5rem);
+  background:var(--card); border-top:1px solid var(--line); z-index:6; }
+#dots{ display:flex; gap:.35rem; flex-wrap:wrap; justify-content:center; max-width:65vw; }
+#dots span{ width:.55rem; height:.55rem; border-radius:50%;
+  background:var(--line); cursor:pointer; transition:.2s; }
+#dots span.active{ background:var(--blue); transform:scale(1.5); }
+.chain-info{ min-height:2.4rem; text-align:center; color:var(--muted); font-size:.92rem; }
+table{ border-collapse:collapse; width:100%; }
+th, td{ padding:.5rem .65rem; text-align:center; border-bottom:1px solid var(--line); }
+th{ color:var(--blue); font-size:.92rem; }
+td:first-child, th:first-child{ text-align:left; }
+tfoot td{ font-weight:700; border-top:2px solid var(--blue); border-bottom:none; }
+.badge{ display:inline-block; padding:.15rem .7rem; border-radius:99px;
+  font-size:.85rem; font-weight:600; background:var(--green-soft); color:var(--green); }
+svg text{ fill:var(--ink); font-family:inherit; }
+.hint{ color:var(--muted); font-size:.9rem; }
+.sumlist li{ margin:.4rem 0; }
+.sl{ display:grid; grid-template-columns:10rem 1fr 4rem; gap:.6rem;
+  align-items:center; margin:.35rem 0; }
+.sl input{ width:100%; }
+@media(max-width:760px){ .sl{ grid-template-columns:1fr 1fr 3.5rem; } }
+.chart-svg{ width:100%; height:auto; display:block; max-width:100%; }
+.num-in{
+  width:5.5rem; font:inherit; font-size:.95rem;
+  border:1px solid var(--line); border-radius:.5rem;
+  padding:.25rem .5rem; text-align:center;
+  background:var(--card); color:var(--ink);
+}
+.num-in:focus{ outline:none; border-color:var(--blue); }
+.big-res{
+  font-size:1.7rem; font-weight:800; color:var(--blue);
+  text-align:center; line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.mid-res{
+  font-size:1.1rem; font-weight:700; color:var(--ink);
+  text-align:center; font-variant-numeric:tabular-nums;
+}
+.venn-controls{ display:flex; gap:.45rem; justify-content:center; flex-wrap:wrap; margin:.55rem 0; }
+.venn-cell{ display:flex; flex-direction:column; align-items:center; gap:.15rem;
+  border:1px solid var(--line); border-radius:.55rem; padding:.4rem .6rem; background:var(--card); }
+.venn-num{ font-size:1.2rem; font-weight:800; color:var(--ink); }
+.venn-cell label{ font-size:.78rem; display:flex; align-items:center; gap:.2rem;
+  color:var(--muted); cursor:pointer; }
+.venn-cell input[type=checkbox]{ margin:0; }
+.set-row{ display:grid; grid-template-columns:7rem 1fr; gap:.4rem;
+  padding:.18rem 0; border-bottom:1px dashed var(--line); }
+.set-row .lbl{ color:var(--muted); font-size:.88rem; font-weight:600; }
+.set-row .val{ font-family:"JetBrains Mono",monospace; font-size:.92rem; }
+.calc-row{ display:flex; gap:.8rem; align-items:center; flex-wrap:wrap;
+  justify-content:center; margin:.55rem 0; }
+.calc-row label{ display:flex; align-items:center; gap:.35rem; font-size:.95rem; }
+.formula-out{ text-align:center; font-size:1.05rem; margin:.5rem 0 .2rem; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<header class="top">
+  <span id="part">Probability and Statistics 1 · Chapter 3 · Session 6</span>
+  <span id="counter"></span>
+</header>
+
+<div id="deck">
+
+<!-- =================== SLIDE 1 — TITLE =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap" style="text-align:center;padding-top:7vh">
+  <div class="sub">Probability and Statistics 1 · 2026–2027</div>
+  <h1>Chapter 3 · Session 6<br>Probability calculus</h1>
+  <p class="sub">Combinatorics · events · set algebra · σ-algebra · probability spaces</p>
+  <div class="card" style="display:inline-block;text-align:left;max-width:44rem">
+    <b>Today you will be able to:</b>
+    <ul>
+      <li>count the outcomes of an experiment with the right formula;</li>
+      <li>describe an experiment by its sample space and its events;</li>
+      <li>manipulate events with the set algebra and recognise an algebra / σ-algebra;</li>
+      <li>state Kolmogorov's axioms and derive the elementary properties.</li>
+    </ul>
+  </div>
+  <p class="hint">Chapters 1–2 described data. Today we describe what <i>may</i> happen.</p>
+</div>
+</section>
+
+<!-- =================== SLIDE 2 — INTRODUCTION =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">1</span>Why probability?</h2>
+  <p>
+    A frequency \(f_i = n_i/n\) is a <b>fact about a sample</b> that has already been observed.
+    A probability \(\mathbb{P}(A)\) is a <b>property of a model</b> of the experiment, stated <i>before</i> any observation.
+    The two are related — this is the law of large numbers — but they are not the same object.
+  </p>
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Randomised algorithm</span><br>
+      A Monte Carlo algorithm is correct with probability \(0.9\) and runs in one second.
+      Repeating it three times and taking the majority raises the probability of correctness to \(0.972\).
+      <p class="hint">This is the calculus of independence, seen in Session 7.</p>
+    </div>
+    <div class="card ex">
+      <span class="tag">Spam filter</span><br>
+      The word “free” appears in \(80\,\%\) of spam and in \(10\,\%\) of legitimate emails.
+      What is the probability that an email containing “free” is spam?
+      <p class="hint">Not \(80\,\%\), not \(90\,\%\). A number that depends on the spam rate — Bayes' formula, Session 7.</p>
+    </div>
+    <div class="card ex">
+      <span class="tag">Intrusion detection</span><br>
+      The detector catches \(99\,\%\) of intrusions and raises \(5\,\%\) false alerts.
+      Intrusions are \(1\,\%\) of the traffic.
+      <p class="hint">Given an alert, the probability of a real intrusion is \(0.167\) — five alerts out of six are false.</p>
+    </div>
+    <div class="card prop">
+      <span class="tag">The shift</span><br>
+      A sample frequency is measured. A model probability is <b>chosen</b>, and it must satisfy the axioms.
+      Every error in the applications comes from mixing the two, or from applying a counting formula to non-equiprobable outcomes.
+    </div>
+  </div>
+  <div class="card rem">
+    <span class="tag">Session roadmap</span><br>
+    <b>Combinatorics</b> (§2) counts equally likely outcomes.
+    <b>Events and set algebra</b> (§3) define the sample space, the events, and the algebras on which a probability lives.
+    <b>Probability spaces</b> (§4) state the axioms and derive the elementary properties.
+    Session 6 continues with conditioning, Bayes' formula and independence.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 3 — FUNDAMENTAL PRINCIPLE =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">2.1</span>The fundamental principle of counting</h2>
+  <div class="card def">
+    <span class="tag">Definition</span><br>
+    If a first operation can be performed in \(n_1\) ways, a second in \(n_2\) ways, …, a \(k\)-th in \(n_k\) ways, and if the operations are performed in succession, the number of possible sequences is
+    \[
+      n_1\,n_2\cdots n_k .
+    \]
+  </div>
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Password</span><br>
+      A password of length \(8\) uses only lowercase letters (\(26\) symbols):
+      \[
+        26^{8}=208\,827\,064\,576\approx 2.09\times 10^{11}.
+      \]
+    </div>
+    <div class="card ex">
+      <span class="tag">IPv4 address</span><br>
+      Four bytes, each taking \(256\) values:
+      \[
+        256^{4}=2^{32}\approx 4.29\times 10^{9}.
+      \]
+      The exhaustion of IPv4 is this number being approached.
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Try it — password space.</b> Choose a length and an alphabet:
+    <div class="calc-row">
+      <label>Length
+        <input type="range" id="pwLen" min="4" max="16" step="1" value="8" style="width:10rem">
+        <b id="pwLenV">8</b>
+      </label>
+      <label>Alphabet
+        <select id="pwAlpha" class="num-in" style="width:11rem">
+          <option value="2">binary (2)</option>
+          <option value="10">decimal (10)</option>
+          <option value="16">hex (16)</option>
+          <option value="26" selected>lowercase (26)</option>
+          <option value="62">letters+digits (62)</option>
+          <option value="94">printable ASCII (94)</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid2" style="margin-top:.5rem;">
+      <div>
+        <div class="hint" style="text-align:center">Size of the password space</div>
+        <div class="big-res" id="pwSpace">—</div>
+      </div>
+      <div>
+        <div class="hint" style="text-align:center">Time to exhaust at \(10^{9}\) tries / s</div>
+        <div class="mid-res" id="pwTime">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="card rem">
+    <span class="tag">Why the length matters more than the alphabet</span><br>
+    Doubling the length <i>squares</i> the space; doubling the alphabet only multiplies it by \(2^{p}\).
+    This is why password policies require length first, and special characters second.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 4 — ARRANGEMENTS =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">2.2</span>Arrangements</h2>
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Arrangement with repetition</span><br>
+      An ordered sequence of \(p\) elements chosen among \(n\), repetitions allowed:
+      \[
+        n^{\,p}.
+      \]
+    </div>
+    <div class="card def">
+      <span class="tag">Arrangement without repetition</span><br>
+      An ordered sequence of \(p\) <i>distinct</i> elements chosen among \(n\), \(p\le n\):
+      \[
+        A_n^{p}=\frac{n!}{(n-p)!}=n(n-1)\cdots(n-p+1).
+      \]
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">PIN code</span><br>
+      Four digits, repetitions allowed: \(10^{4}=10\,000\).
+      At one attempt per second this space is exhausted in less than three hours — the reason bank cards lock after three failures.
+    </div>
+    <div class="card ex">
+      <span class="tag">Session token</span><br>
+      Thirty-two hex characters: \(16^{32}=2^{128}\approx 3.4\times 10^{38}\).
+      The same order of magnitude as the AES-128 key space — tokens of this length cannot be guessed.
+    </div>
+    <div class="card ex">
+      <span class="tag">GPU allocation</span><br>
+      Ten distinct GPUs, three distinct tasks, each GPU used at most once:
+      \[
+        A_{10}^{3}=10\times 9\times 8=720.
+      \]
+    </div>
+    <div class="card ex">
+      <span class="tag">Committee with distinct roles</span><br>
+      Twenty students, president / vice-president / secretary:
+      \[
+        A_{20}^{3}=20\times 19\times 18=6840.
+      \]
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Try it — arrangement \(A_n^p\).</b> Choose \(n\) items and \(p\) positions:
+    <div class="calc-row">
+      <label>\(n=\) <input class="num-in" type="number" id="arrN" value="10" min="2" max="30" step="1"></label>
+      <label>\(p=\) <input class="num-in" type="number" id="arrP" value="3" min="1" max="15" step="1"></label>
+    </div>
+    <div class="formula-out" id="arrFormula"></div>
+    <div class="grid2" style="margin-top:.4rem;">
+      <div>
+        <div class="hint" style="text-align:center">Arrangements \(A_n^p\)</div>
+        <div class="big-res" id="arrResult">—</div>
+      </div>
+      <div>
+        <div class="hint" style="text-align:center">For comparison: \(C_n^p\)</div>
+        <div class="mid-res" id="arrComb">—</div>
+      </div>
+    </div>
+    <p class="hint" style="text-align:center; margin-top:.3rem;">
+      \(A_n^p = p!\,C_n^p\) — the factor \(p!\) is the number of orderings of the chosen elements.
+    </p>
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 5 — PERMUTATIONS =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">2.3</span>Permutations</h2>
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Permutation without repetition</span><br>
+      An ordering of all \(n\) objects:
+      \[
+        A_n^{n}=n!.
+      \]
+    </div>
+    <div class="card def">
+      <span class="tag">Permutation with repetition</span><br>
+      An arrangement with repetition of \(n\) elements among \(n\):
+      \[
+        n^{\,n}.
+      \]
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Sorting</span><br>
+      A comparison-based sorting algorithm on \(n\) distinct elements has \(n!\) possible inputs — the number of leaves of its comparison decision tree, hence the lower bound \(\lceil \log_2(n!)\rceil\sim n\log_2 n\).
+    </div>
+    <div class="card ex">
+      <span class="tag">Functions from a set to itself</span><br>
+      A function on a set of \(n\) elements is an arbitrary sequence of \(n\) values: \(n^{\,n}\) possibilities, of which \(n!\) are bijections.
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Try it — factorial growth.</b> Slide \(n\) and compare the number of orderings \(n!\) with \(n^{\,n}\):
+    <div class="sl">
+      <label>\(n=\)</label>
+      <input type="range" id="factN" min="1" max="20" step="1" value="10">
+      <b id="factNV">10</b>
+    </div>
+    <div class="grid3" style="margin-top:.5rem;">
+      <div>
+        <div class="hint" style="text-align:center">Orderings \(n!\)</div>
+        <div class="mid-res" id="factNfact">—</div>
+      </div>
+      <div>
+        <div class="hint" style="text-align:center">All functions \(n^{\,n}\)</div>
+        <div class="mid-res" id="factNpow">—</div>
+      </div>
+      <div>
+        <div class="hint" style="text-align:center">Sorting bound \(\log_2(n!)\)</div>
+        <div class="mid-res" id="factLog">—</div>
+      </div>
+    </div>
+    <p class="hint" style="text-align:center; margin-top:.3rem;">
+      The ratio \(n^{\,n}/n!\approx e^{n}/\sqrt{2\pi n}\) measures how many functions are <i>not</i> bijections.
+    </p>
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 6 — COMBINATIONS =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">2.4</span>Combinations</h2>
+  <div class="card def">
+    <span class="tag">Definition</span><br>
+    A <b>combination</b> of \(p\) elements among \(n\), \(p\le n\), is a subset of \(p\) elements, order ignored:
+    \[
+      C_n^{p}=\binom{n}{p}=\frac{A_n^{p}}{p!}=\frac{n!}{p!\,(n-p)!}.
+    \]
+  </div>
+  <div class="grid3">
+    <div class="card ex">
+      <span class="tag">Feature selection</span><br>
+      From \(20\) candidate features, choose \(5\):
+      \[
+        C_{20}^{5}=15\,504.
+      \]
+    </div>
+    <div class="card ex">
+      <span class="tag">Subsets of a set</span><br>
+      A set of \(n\) elements has \(2^{n}\) subsets in total. For \(n=8\), \(2^{8}=256\) — the number of values of a byte.
+    </div>
+    <div class="card ex">
+      <span class="tag">Poker hands</span><br>
+      Five cards from a \(52\)-card deck:
+      \[
+        C_{52}^{5}=2\,598\,960.
+      \]
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Try it — combination \(C_n^p\).</b>
+    <div class="calc-row">
+      <label>\(n=\) <input class="num-in" type="number" id="combN" value="20" min="2" max="60" step="1"></label>
+      <label>\(p=\) <input class="num-in" type="number" id="combP" value="5" min="1" max="12" step="1"></label>
+    </div>
+    <div class="grid2" style="margin-top:.4rem;">
+      <div>
+        <div class="hint" style="text-align:center">\(C_n^p\)</div>
+        <div class="big-res" id="combResult">—</div>
+      </div>
+      <div>
+        <div class="hint" style="text-align:center">Breakdown</div>
+        <div class="mid-res" id="combNote" style="font-size:.95rem;">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="card rem">
+    <span class="tag">The only thing to remember</span><br>
+    \(A_n^p = p!\,C_n^p\). The factor \(p!\) is the number of orderings of the selected elements — and the single most frequent source of errors.
+    Choosing a committee (unordered) is not the same as choosing a president and a secretary (ordered), even with the same people.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 7 — COUNTING SUMMARY =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">2.5</span>The five counting rules at a glance</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Rule</th><th>Formula</th><th>Order matters?</th><th>Repetition?</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Arrangement with repetition</td><td>\(n^{p}\)</td><td>yes</td><td>yes</td></tr>
+        <tr><td>Arrangement without repetition</td><td>\(A_n^p = n!/(n-p)!\)</td><td>yes</td><td>no</td></tr>
+        <tr><td>Permutation</td><td>\(n!\)</td><td>yes</td><td>no</td></tr>
+        <tr><td>Permutation with repetition</td><td>\(n^{\,n}\)</td><td>yes</td><td>yes</td></tr>
+        <tr><td>Combination</td><td>\(C_n^p = n!/(p!(n-p)!)\)</td><td>no</td><td>no</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:.5rem; text-align:center;">
+      The two questions — <i>does order matter?</i> and <i>are repetitions allowed?</i> — determine the formula.
+    </p>
+  </div>
+
+  <div class="card">
+    <b>Try it — which formula applies?</b> Toggle the two questions and read the result:
+    <div class="calc-row">
+      <button id="cOrder" class="on">Order matters: YES</button>
+      <button id="cRep"   class="on">Repetition: YES</button>
+    </div>
+    <div class="calc-row">
+      <label>\(n=\) <input class="num-in" type="number" id="cn" value="10" min="1" max="30" step="1"></label>
+      <label>\(p=\) <input class="num-in" type="number" id="cp" value="3" min="1" max="12" step="1"></label>
+    </div>
+    <div class="formula-out" id="cFormula"></div>
+    <div class="big-res" id="cResult">—</div>
+    <p class="hint" style="text-align:center" id="cWarn"></p>
+  </div>
+  <div class="card rem">
+    <span class="tag">Remark</span><br>
+    The “order no, repetition yes” case (combinations with repetition, \(C_{n+p-1}^{p}\)) is <b>not covered in this chapter</b>; it appears only in a few exercises and is outside the scope of Session 6.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 8 — RANDOM EXPERIMENTS =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">3</span>Random experiments, sample space, events</h2>
+  <div class="card def">
+    <span class="tag">Random experiment</span><br>
+    An experiment that can be repeated under the same conditions and whose outcome cannot be predicted with certainty.
+  </div>
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Examples</span>
+      <ul style="margin:.3rem 0 0; padding-left:1.2rem;">
+        <li>a pseudo-random generator seeded with the current time;</li>
+        <li>a packet arriving at a router, with its size and protocol;</li>
+        <li>a user shown an advertisement, who clicks or does not.</li>
+      </ul>
+    </div>
+    <div class="card def">
+      <span class="tag">Sample space</span><br>
+      The set of all possible outcomes, denoted \(\Omega\).<br>
+      An <b>elementary outcome</b> is an element \(\omega\in\Omega\).
+    </div>
+  </div>
+  <div class="card ex">
+    <span class="tag">Sample spaces in practice</span>
+    <ul style="margin:.3rem 0 0; padding-left:1.2rem;">
+      <li><b>Dice:</b> \(\Omega=\{1,2,3,4,5,6\}\) — finite.</li>
+      <li><b>Byte:</b> \(\Omega=\{0,1\}^{8}\) — finite, \(256\) elements.</li>
+      <li><b>Latency:</b> \(\Omega=[0,+\infty[\) — infinite, uncountable.</li>
+      <li><b>Tosses until first head:</b> \(\Omega=\{H,TH,TTH,TTTH,\dots\}\) — countably infinite.</li>
+    </ul>
+  </div>
+  <div class="card def">
+    <span class="tag">Event</span><br>
+    A subset \(A\subseteq\Omega\). The set of all events is the power set \(\mathcal{P}(\Omega)\).
+    An event \(A\) is <b>realised</b> if the elementary outcome \(\omega\) belongs to \(A\).
+    The event \(\Omega\) is certain; the event \(\emptyset\) is impossible.
+  </div>
+  <div class="card ex">
+    <span class="tag">Examples</span><br>
+    For the dice, \(A=\{2,4,6\}\) is “even”; for the latency, \(A=[100,+\infty[\) is “at least 100 ms”.
+    If the dice shows \(4\), the event “even” is realised and “greater than 4” is not.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 9 — SET ALGEBRA + VENN =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">3.1</span>Set algebra of events</h2>
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Complement</span><br>
+      \(\overline{A}=\{\omega\in\Omega:\omega\notin A\}\). <br>
+      “\(A\) is not realised.”
+    </div>
+    <div class="card def">
+      <span class="tag">Inclusion</span><br>
+      \(A\subseteq B\) if every outcome realising \(A\) also realises \(B\). <br>
+      “\(A\) implies \(B\).”
+    </div>
+    <div class="card def">
+      <span class="tag">Intersection</span><br>
+      \(A\cap B=\{\omega:\omega\in A\text{ and }\omega\in B\}\). <br>
+      “Both \(A\) and \(B\).”
+    </div>
+    <div class="card def">
+      <span class="tag">Union</span><br>
+      \(A\cup B=\{\omega:\omega\in A\text{ or }\omega\in B\}\). <br>
+      “At least one of \(A\), \(B\).”
+    </div>
+    <div class="card def">
+      <span class="tag">Difference</span><br>
+      \(A\setminus B=A\cap\overline{B}\). <br>
+      “\(A\) and not \(B\).”
+    </div>
+    <div class="card def">
+      <span class="tag">Symmetric difference</span><br>
+      \(A\triangle B=(A\setminus B)\cup(B\setminus A)\). <br>
+      “Exactly one of \(A\), \(B\).”
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Try it — pick the events.</b> For each number \(1..6\), tick whether it belongs to \(A\) or to \(B\):
+    <div class="venn-controls" id="vennControls"></div>
+    <svg id="vennSvg" class="chart-svg" viewBox="0 0 500 280"></svg>
+    <div class="grid2" style="margin-top:.5rem;">
+      <div>
+        <div class="set-row"><div class="lbl">\(A\)</div><div class="val" id="vA">∅</div></div>
+        <div class="set-row"><div class="lbl">\(B\)</div><div class="val" id="vB">∅</div></div>
+        <div class="set-row"><div class="lbl">\(A\cap B\)</div><div class="val" id="vInt">∅</div></div>
+        <div class="set-row"><div class="lbl">\(A\cup B\)</div><div class="val" id="vUni">∅</div></div>
+      </div>
+      <div>
+        <div class="set-row"><div class="lbl">\(A\setminus B\)</div><div class="val" id="vDiff">∅</div></div>
+        <div class="set-row"><div class="lbl">\(A\triangle B\)</div><div class="val" id="vSym">∅</div></div>
+        <div class="set-row"><div class="lbl">\(\overline{A}\)</div><div class="val" id="vComp">∅</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 10 — ALGEBRA / SIGMA-ALGEBRA =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">3.2</span>Algebra and σ-algebra of events</h2>
+  <div class="grid2">
+    <div class="card def">
+      <span class="tag">Algebra of events</span><br>
+      A family \(\mathcal{A}\subseteq\mathcal{P}(\Omega)\) is an <b>algebra</b> if:
+      <ol style="margin:.3rem 0 0; padding-left:1.3rem;">
+        <li>\(\Omega\in\mathcal{A}\);</li>
+        <li>\(A\in\mathcal{A}\Rightarrow\overline{A}\in\mathcal{A}\);</li>
+        <li>\(A,B\in\mathcal{A}\Rightarrow A\cup B\in\mathcal{A}\).</li>
+      </ol>
+    </div>
+    <div class="card def">
+      <span class="tag">σ-algebra of events</span><br>
+      A family \(\mathcal{A}\) is a <b>σ-algebra</b> if it is an algebra and is closed under <b>countable</b> union: for every sequence \(A_1,A_2,\dots\) of elements of \(\mathcal{A}\),
+      \[
+        \bigcup_{i}A_i\in\mathcal{A}.
+      \]
+    </div>
+  </div>
+  <div class="card prop">
+    <span class="tag">Consequences</span><br>
+    If \(\mathcal{A}\) is an algebra, then \(\emptyset\in\mathcal{A}\), and \(\mathcal{A}\) is closed under finite intersection, difference, and finite unions of any length. If \(\mathcal{A}\) is a σ-algebra, the same holds for countable unions and intersections.
+  </div>
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Examples of algebras on \(\{1,2,3,4\}\)</span>
+      <ul style="margin:.3rem 0 0; padding-left:1.2rem;">
+        <li>\(\{\emptyset,\{1,2\},\{3,4\},\Omega\}\) — closed under complement and union;</li>
+        <li>\(\{\emptyset,\{1\},\{2,3,4\},\Omega\}\) — generated by the partition \(\{\{1\},\{2,3,4\}\}\);</li>
+        <li>\(\mathcal{P}(\Omega)\) — the largest algebra; \(\{\emptyset,\Omega\}\) — the smallest.</li>
+      </ul>
+    </div>
+    <div class="card ex">
+      <span class="tag">Examples of σ-algebras</span>
+      <ul style="margin:.3rem 0 0; padding-left:1.2rem;">
+        <li>On a finite space, every algebra is a σ-algebra (a countable union of a finite family is a finite union);</li>
+        <li>On \(\Omega=\mathbb{R}\), the Borel σ-algebra generated by the intervals;</li>
+        <li>The intersection of any family of σ-algebras on \(\Omega\) is again a σ-algebra — this is what defines the σ-algebra <b>generated</b> by a family of events.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card rem">
+    <span class="tag">Remark</span><br>
+    The distinction between algebra and σ-algebra is the distinction between finite and infinite experiments.
+    On a finite space, they coincide and the power set is a σ-algebra, so every subset is an event.
+    On an infinite space such as \([0,+\infty[\), not every subset can be assigned a probability consistently — one restricts to a σ-algebra, typically the Borel one. This subtlety is invisible in the exercises of this course, but it is the reason Kolmogorov states the axioms in terms of a σ-algebra and not of the power set.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 11 — PROBABILITY SPACE AXIOMS =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">4.1</span>The axioms of Kolmogorov</h2>
+  <div class="card def">
+    <span class="tag">Probability space</span><br>
+    A triple \((\Omega,\mathcal{A},\mathbb{P})\) where \(\Omega\) is a sample space, \(\mathcal{A}\) is a σ-algebra on \(\Omega\), and \(\mathbb{P}:\mathcal{A}\to[0,1]\) satisfies:
+    <ol style="margin:.4rem 0 0; padding-left:1.3rem;">
+      <li>\(\mathbb{P}(\Omega)=1\);</li>
+      <li>\(\mathbb{P}(A)\ge 0\) for every \(A\in\mathcal{A}\);</li>
+      <li>for every sequence \(A_1,A_2,\dots\) of pairwise disjoint events of \(\mathcal{A}\),
+        \[
+          \mathbb{P}\!\left(\bigcup_{i}A_i\right)=\sum_{i}\mathbb{P}(A_i).
+        \]
+      </li>
+    </ol>
+  </div>
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Fair dice</span><br>
+      \(\Omega=\{1,\dots,6\}\), \(\mathcal{A}=\mathcal{P}(\Omega)\), \(\mathbb{P}(\{i\})=1/6\). Axiom (i) reads \(\sum_{i=1}^{6}1/6=1\); axiom (iii) follows from additivity over disjoint subsets.
+    </div>
+    <div class="card ex">
+      <span class="tag">Biased coin</span><br>
+      \(\Omega=\{H,T\}\), \(\mathbb{P}(\{H\})=p\), \(\mathbb{P}(\{T\})=1-p\). The three axioms hold for every \(p\in[0,1]\) — a probability space is a <i>model</i>, not a property of the coin.
+    </div>
+    <div class="card ex">
+      <span class="tag">Uniform byte</span><br>
+      \(\Omega=\{0,1\}^{8}\), \(\mathbb{P}(\{\omega\})=1/256\) for every byte \(\omega\in\Omega\).
+    </div>
+    <div class="card rem">
+      <span class="tag">What the axioms do not say</span><br>
+      They do not tell you <i>which</i> probability to use. They only constrain the function \(\mathbb{P}\) once the model is fixed. Choosing the model is the modelling step; the axioms govern the calculus.
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 12 — ELEMENTARY PROPERTIES =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">4.2</span>Elementary properties of a probability</h2>
+  <div class="card prop">
+    <span class="tag">Proposition</span><br>
+    Let \((\Omega,\mathcal{A},\mathbb{P})\) be a probability space. For all \(A,B\in\mathcal{A}\):
+    <ol style="margin:.4rem 0 0; padding-left:1.3rem;">
+      <li>\(\mathbb{P}(\emptyset)=0\);</li>
+      <li>\(\mathbb{P}(\overline{A})=1-\mathbb{P}(A)\);</li>
+      <li>\(\mathbb{P}(A\cup B)=\mathbb{P}(A)+\mathbb{P}(B)-\mathbb{P}(A\cap B)\);</li>
+      <li>\(A\subseteq B\Rightarrow \mathbb{P}(A)\le\mathbb{P}(B)\).</li>
+    </ol>
+  </div>
+  <div class="grid2">
+    <div class="card ex">
+      <span class="tag">Proofs (one line each)</span>
+      <ul style="margin:.3rem 0 0; padding-left:1.2rem;">
+        <li>(i) \(\Omega\) and \(\emptyset\) are disjoint and \(\Omega\cup\emptyset=\Omega\), so \(1=\mathbb{P}(\Omega)=\mathbb{P}(\Omega)+\mathbb{P}(\emptyset)\).</li>
+        <li>(ii) \(A\) and \(\overline{A}\) are disjoint with union \(\Omega\), so \(1=\mathbb{P}(A)+\mathbb{P}(\overline{A})\).</li>
+        <li>(iii) Decompose \(A\cup B\) into \(A\setminus B\), \(A\cap B\), \(B\setminus A\) and apply additivity.</li>
+        <li>(iv) Write \(B=A\cup(B\setminus A)\) with the two sets disjoint.</li>
+      </ul>
+    </div>
+    <div class="card ex">
+      <span class="tag">Dice examples</span>
+      <ul style="margin:.3rem 0 0; padding-left:1.2rem;">
+        <li>\(\mathbb{P}(\{2,4,6\})=3/6=1/2\), so \(\mathbb{P}(\{1,3,5\})=1/2\).</li>
+        <li>\(\mathbb{P}(\{2,4,6\}\cup\{3,6\})=\mathbb{P}(\{2,3,4,6\})=4/6\).</li>
+        <li>Check: \(3/6+2/6-1/6=4/6\).</li>
+        <li>Byte: \(\mathbb{P}(\text{at least one 1})=1-1/256=255/256\).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card rem">
+    <span class="tag">The most frequent computational error</span><br>
+    The union rule is
+    \[
+      \mathbb{P}(A\cup B)=\mathbb{P}(A)+\mathbb{P}(B)-\mathbb{P}(A\cap B),
+    \]
+    and <b>not</b> \(\mathbb{P}(A)+\mathbb{P}(B)\), unless \(A\) and \(B\) are disjoint.
+    For three events the correction becomes
+    \[
+      \mathbb{P}(A\cup B\cup C)=\mathbb{P}(A)+\mathbb{P}(B)+\mathbb{P}(C)-\mathbb{P}(A\cap B)-\mathbb{P}(A\cap C)-\mathbb{P}(B\cap C)+\mathbb{P}(A\cap B\cap C),
+    \]
+    the inclusion–exclusion formula.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 13 — EQUIPROBABILITY + DICE DEMO =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">4.3</span>Construction on a finite equiprobable space</h2>
+  <div class="card def">
+    <span class="tag">Equiprobability</span><br>
+    A space \((\Omega,\mathcal{P}(\Omega),\mathbb{P})\) is <b>equiprobable</b> if \(\mathbb{P}(\{\omega\})=1/|\Omega|\) for every \(\omega\). In that case, for every event \(A\),
+    \[
+      \mathbb{P}(A)=\frac{|A|}{|\Omega|}=\frac{\text{favourable outcomes}}{\text{possible outcomes}}.
+    \]
+  </div>
+  <div class="grid3">
+    <div class="card ex">
+      <span class="tag">Fair dice</span><br>
+      \(\mathbb{P}(\text{even})=3/6=1/2\).
+    </div>
+    <div class="card ex">
+      <span class="tag">Uniform byte</span><br>
+      The event “even Hamming weight” contains \(128\) bytes: \(\mathbb{P}=128/256=1/2\).
+    </div>
+    <div class="card ex">
+      <span class="tag">Password guess</span><br>
+      One random guess among \(26^{8}\) passwords:
+      \(\mathbb{P}\approx 4.8\times 10^{-12}\).
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Try it — when the dice is biased, the ratio fails.</b> Let \(P(\{6\})=p\) and \(P(\{i\})=(1-p)/5\) for \(i=1,\dots,5\):
+    <div class="sl">
+      <label>\(p=P(\{6\})\)</label>
+      <input type="range" id="biasP" min="0" max="100" step="0.1" value="16.7">
+      <b id="biasPV">16.7 %</b>
+    </div>
+    <svg id="diceSvg" class="chart-svg" viewBox="0 0 560 260"></svg>
+    <div class="grid2" style="margin-top:.5rem;">
+      <div>
+        <div class="hint" style="text-align:center">True \(P(\text{even})\), from the model</div>
+        <div class="big-res" id="pevenTrue">—</div>
+      </div>
+      <div>
+        <div class="hint" style="text-align:center">Naive \(|A|/|\Omega|=3/6\)</div>
+        <div class="mid-res" id="pevenNaive">0.500</div>
+      </div>
+    </div>
+    <p class="hint" style="text-align:center; margin-top:.3rem;" id="biasNote"></p>
+  </div>
+  <div class="card rem">
+    <span class="tag">Remark</span><br>
+    Equiprobability is a <b>modelling hypothesis</b>, not a consequence of the axioms. A dice may be fair or loaded; a generator may be uniform or biased. The hypothesis must be justified by the design of the experiment, and it is the first thing to check when a computation gives a counter-intuitive result.
+  </div>
+</div>
+</section>
+
+<!-- =================== SLIDE 14 — SUMMARY =================== -->
+<section class="slide" data-part="Chapter 3 · Session 6">
+<div class="wrap">
+  <h2><span class="num">✓</span>Summary of Session 6</h2>
+  <div class="card">
+    <b>What you must be able to do at the end of this session</b>
+    <ul class="sumlist" style="margin-top:.4rem;">
+      <li><b>Count</b> with the fundamental principle, arrangements \(A_n^p\), permutations \(n!\), and combinations \(C_n^p\). Ask: <i>does order matter? are repetitions allowed?</i></li>
+      <li><b>Describe</b> an experiment by its sample space \(\Omega\), its elementary outcomes, and its events \(A\subseteq\Omega\).</li>
+      <li><b>Compute</b> with the set algebra: complement, inclusion, intersection, union, difference, symmetric difference.</li>
+      <li><b>Recognise</b> an algebra of events (closed under complement and finite union) and a σ-algebra (also closed under countable union). On a finite space, the two coincide.</li>
+      <li><b>State</b> Kolmogorov's axioms: \(\mathbb{P}(\Omega)=1\), \(\mathbb{P}(A)\ge 0\), σ-additivity.</li>
+      <li><b>Use</b> the elementary properties: \(\mathbb{P}(\emptyset)=0\), \(\mathbb{P}(\overline{A})=1-\mathbb{P}(A)\), \(\mathbb{P}(A\cup B)=\mathbb{P}(A)+\mathbb{P}(B)-\mathbb{P}(A\cap B)\), \(A\subseteq B\Rightarrow \mathbb{P}(A)\le\mathbb{P}(B)\).</li>
+      <li><b>Apply</b> \(\mathbb{P}(A)=|A|/|\Omega|\) only on an equiprobable space.</li>
+    </ul>
+  </div>
+  <div class="card warn">
+    <span class="tag">Common mistakes of Session 6</span>
+    <ul class="sumlist">
+      <li>Confusing <b>arrangement</b> and <b>combination</b> — the missing factor \(p!\).</li>
+      <li>Forgetting the <b>repetition</b> choice — \(n^p\) and \(n!/(n-p)!\) differ by a factor \(n(n-1)\cdots(n-p+1)\) vs \(n^p\).</li>
+      <li>Using \(|A|/|\Omega|\) when the outcomes are <b>not equiprobable</b> (loaded dice, biased generator, non-uniform hash).</li>
+      <li>Writing \(\mathbb{P}(A\cup B)=\mathbb{P}(A)+\mathbb{P}(B)\) when \(A\) and \(B\) <b>overlap</b>.</li>
+      <li>Confusing <b>algebra</b> and <b>σ-algebra</b> — on an infinite space, only σ-algebras are guaranteed to be closed under the countable unions used in the axioms.</li>
+      <li>Forgetting that <b>equiprobability is a hypothesis</b>, not a theorem.</li>
+    </ul>
+  </div>
+  <div class="card prop">
+    <span class="tag">Looking ahead to Session 7</span><br>
+    With the probability space in place, Session 7 adds information:
+    conditional probability \(\mathbb{P}(A\mid B)=\mathbb{P}(A\cap B)/\mathbb{P}(B)\),
+    the multiplication rule, the total probability formula, Bayes' formula, and the notion of independence.
+    These extend the calculus to the situation where hypotheses must be revised in the light of evidence — which is the daily business of classification, detection and diagnosis.
+  </div>
+</div>
+</section>
+
+</div>
+
+<nav class="bottom">
+  <button id="prev">← Previous</button>
+  <div id="dots"></div>
+  <button id="next" class="primary">Next →</button>
+</nav>
+
+<script>
+/* ---------- Slide engine ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const dots=document.getElementById('dots');
+slides.forEach((s,i)=>{const d=document.createElement('span');d.onclick=()=>go(i);dots.appendChild(d)});
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  [...dots.children].forEach((d,k)=>d.classList.toggle('active',k===cur));
+  document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('part').textContent='Probability and Statistics 1 · '+slides[cur].dataset.part;
+  slides[cur].scrollTop=0;
+  document.getElementById('prev').style.visibility=cur?'visible':'hidden';
+  document.getElementById('next').style.visibility=cur<slides.length-1?'visible':'hidden';
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+  if(e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+  if(e.key==='f'||e.key==='F'){
+    if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+
+/* ---------- KaTeX ---------- */
+function typeset(){
+  if(window.renderMathInElement){
+    renderMathInElement(document.body,{delimiters:[
+      {left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+  }
+}
+function renderEl(el){
+  if(window.renderMathInElement){
+    renderMathInElement(el,{delimiters:[
+      {left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+  }
+}
+
+/* ---------- Formatting helpers ---------- */
+function formatBig(bigint){
+  const s = bigint.toString();
+  if(s.length <= 12) return Number(bigint).toLocaleString('en-US');
+  const exp = s.length - 1;
+  const mantissa = s[0] + '.' + s.slice(1,3);
+  return mantissa + ' × 10^' + exp;
+}
+function formatNum(x){
+  if(!isFinite(x)) return '∞';
+  if(Number.isInteger(x) && Math.abs(x) < 1e15) return x.toLocaleString('en-US');
+  if(Math.abs(x) >= 1e15) return x.toExponential(3).replace('e+',' × 10^');
+  return x.toFixed(3);
+}
+function humanTime(seconds){
+  if(seconds < 1) return '< 1 second';
+  if(seconds < 60) return seconds.toFixed(1)+' s';
+  if(seconds < 3600) return (seconds/60).toFixed(1)+' min';
+  if(seconds < 86400) return (seconds/3600).toFixed(1)+' h';
+  if(seconds < 31536000) return (seconds/86400).toFixed(1)+' days';
+  const years = seconds/31536000;
+  if(years < 1e6) return years.toFixed(1)+' years';
+  return years.toExponential(2).replace('e+',' × 10^')+' years';
+}
+
+/* =================================================================
+   SLIDE 3 — Password space calculator
+   ================================================================= */
+function updatePassword(){
+  const len = +document.getElementById('pwLen').value;
+  const alpha = +document.getElementById('pwAlpha').value;
+  document.getElementById('pwLenV').textContent = len;
+
+  let space = 1n;
+  for(let i=0;i<len;i++) space *= BigInt(alpha);
+
+  document.getElementById('pwSpace').textContent = formatBig(space);
+  const seconds = Number(space) / 1e9;
+  document.getElementById('pwTime').textContent = humanTime(seconds);
+}
+document.getElementById('pwLen').oninput = updatePassword;
+document.getElementById('pwAlpha').onchange = updatePassword;
+
+/* =================================================================
+   SLIDE 4 — Arrangement calculator
+   ================================================================= */
+function updateArr(){
+  const n = Math.max(1, +document.getElementById('arrN').value || 1);
+  const p = Math.max(1, +document.getElementById('arrP').value || 1);
+
+  const fEl = document.getElementById('arrFormula');
+  if(p > n){
+    fEl.innerHTML = '\\(A_{'+n+'}^{'+p+'}=0 \\quad\\text{(requires }p\\le n)\\)';
+    document.getElementById('arrResult').textContent = '0';
+    document.getElementById('arrComb').textContent = '0';
+  } else {
+    let A = 1;
+    for(let i=0;i<p;i++) A *= (n-i);
+    let den = 1;
+    for(let i=2;i<=p;i++) den *= i;
+    const C = A/den;
+
+    let terms = [];
+    for(let i=0;i<p;i++) terms.push(n-i);
+    fEl.innerHTML = '\\(A_{'+n+'}^{'+p+'}='+terms.join('\\times ')+'='+A.toLocaleString('en-US')+'\\)';
+    document.getElementById('arrResult').textContent = A.toLocaleString('en-US');
+    document.getElementById('arrComb').textContent = C.toLocaleString('en-US');
+  }
+  renderEl(fEl);
+}
+document.getElementById('arrN').oninput = updateArr;
+document.getElementById('arrP').oninput = updateArr;
+
+/* =================================================================
+   SLIDE 5 — Factorial growth
+   ================================================================= */
+function updateFact(){
+  const n = +document.getElementById('factN').value;
+  document.getElementById('factNV').textContent = n;
+
+  let f = 1n;
+  for(let i=2n;i<=BigInt(n);i++) f *= i;
+  const pow = BigInt(n) ** BigInt(n);
+  const log2f = Math.log2(Number(f));
+
+  document.getElementById('factNfact').textContent = formatBig(f);
+  document.getElementById('factNpow').textContent = formatBig(pow);
+  document.getElementById('factLog').textContent = log2f.toFixed(1);
+}
+document.getElementById('factN').oninput = updateFact;
+
+/* =================================================================
+   SLIDE 6 — Combination calculator
+   ================================================================= */
+function updateComb(){
+  const n = Math.max(1, +document.getElementById('combN').value || 1);
+  const p = Math.max(1, +document.getElementById('combP').value || 1);
+
+  if(p > n){
+    document.getElementById('combResult').textContent = '0';
+    document.getElementById('combNote').textContent = 'requires p ≤ n';
+    return;
+  }
+  let A = 1;
+  for(let i=0;i<p;i++) A *= (n-i);
+  let den = 1;
+  for(let i=2;i<=p;i++) den *= i;
+  const C = A/den;
+  document.getElementById('combResult').textContent = C.toLocaleString('en-US');
+  document.getElementById('combNote').textContent = 'A = '+A.toLocaleString('en-US')+'  ÷  '+p+'! = '+den.toLocaleString('en-US');
+}
+document.getElementById('combN').oninput = updateComb;
+document.getElementById('combP').oninput = updateComb;
+
+/* =================================================================
+   SLIDE 7 — Unified counting decision tool
+   ================================================================= */
+function updateCounter(){
+  const n = Math.max(1, +document.getElementById('cn').value || 1);
+  const p = Math.max(1, +document.getElementById('cp').value || 1);
+  const order = document.getElementById('cOrder').classList.contains('on');
+  const rep   = document.getElementById('cRep').classList.contains('on');
+
+  const fEl = document.getElementById('cFormula');
+  const rEl = document.getElementById('cResult');
+  const wEl = document.getElementById('cWarn');
+  wEl.textContent = '';
+
+  let formula = '', result = null;
+
+  if(order && rep){
+    formula = 'n^{p} = '+n+'^{'+p+'}';
+    result = Math.pow(n,p);
+    // may overflow for big n,p but let's format gracefully
+    if(!isFinite(result)) result = Infinity;
+  } else if(order && !rep){
+    if(p > n){
+      formula = '0 \\quad\\text{(requires }p\\le n\\text{)}';
+      result = 0;
+    } else {
+      let A = 1;
+      for(let i=0;i<p;i++) A *= (n-i);
+      formula = 'A_{'+n+'}^{'+p+'} = \\frac{'+n+'!}{('+n+'-'+p+')!} = '+A.toLocaleString('en-US');
+      result = A;
+    }
+  } else if(!order && !rep){
+    if(p > n){
+      formula = '0 \\quad\\text{(requires }p\\le n\\text{)}';
+      result = 0;
+    } else {
+      let A = 1;
+      for(let i=0;i<p;i++) A *= (n-i);
+      let den = 1;
+      for(let i=2;i<=p;i++) den *= i;
+      const C = A/den;
+      formula = 'C_{'+n+'}^{'+p+'} = \\frac{'+n+'!}{'+p+'!\\,('+n+'-'+p+')!} = '+C.toLocaleString('en-US');
+      result = C;
+    }
+  } else {
+    // order no, repetition yes — not covered
+    formula = '\\text{combinations with repetition} = C_{'+n+'+'+p+'-1}^{'+p+'}';
+    wEl.textContent = 'This case is outside the scope of the chapter; shown for completeness.';
+    let num = 1;
+    for(let i=0;i<p;i++) num *= (n+p-1-i);
+    let den = 1;
+    for(let i=2;i<=p;i++) den *= i;
+    result = num/den;
+  }
+
+  fEl.innerHTML = '\\['+formula+'\\]';
+  renderEl(fEl);
+  rEl.textContent = formatNum(result);
+}
+document.getElementById('cOrder').onclick = function(){
+  this.classList.toggle('on');
+  this.textContent = 'Order matters: ' + (this.classList.contains('on')?'YES':'NO');
+  updateCounter();
+};
+document.getElementById('cRep').onclick = function(){
+  this.classList.toggle('on');
+  this.textContent = 'Repetition: ' + (this.classList.contains('on')?'YES':'NO');
+  updateCounter();
+};
+document.getElementById('cn').oninput = updateCounter;
+document.getElementById('cp').oninput = updateCounter;
+
+/* =================================================================
+   SLIDE 9 — Venn diagram explorer
+   ================================================================= */
+function buildVennControls(){
+  const host = document.getElementById('vennControls');
+  let html = '';
+  for(let i=1;i<=6;i++){
+    html += `<div class="venn-cell">
+      <div class="venn-num">${i}</div>
+      <label><input type="checkbox" class="inA" data-v="${i}"> A</label>
+      <label><input type="checkbox" class="inB" data-v="${i}"> B</label>
+    </div>`;
+  }
+  host.innerHTML = html;
+  document.querySelectorAll('.inA, .inB').forEach(cb => cb.onchange = drawVenn);
+}
+
+function setStr(arr){
+  const s = [...new Set(arr)].sort((a,b)=>a-b);
+  return s.length ? '{'+s.join(', ')+'}' : '∅';
+}
+
+function drawVenn(){
+  const A = new Set([...document.querySelectorAll('.inA:checked')].map(x=>+x.dataset.v));
+  const B = new Set([...document.querySelectorAll('.inB:checked')].map(x=>+x.dataset.v));
+
+  const regions = {aOnly:[], both:[], bOnly:[], neither:[]};
+  for(let i=1;i<=6;i++){
+    const inA=A.has(i), inB=B.has(i);
+    if(inA&&inB) regions.both.push(i);
+    else if(inA) regions.aOnly.push(i);
+    else if(inB) regions.bOnly.push(i);
+    else regions.neither.push(i);
+  }
+
+  const svg = document.getElementById('vennSvg');
+  const cxA=180, cyA=140, rA=90;
+  const cxB=320, cyB=140, rB=90;
+
+  let h = '';
+  // Outer sample space
+  h += `<rect x="20" y="20" width="460" height="240" fill="var(--blue-soft)" fill-opacity="0.5" stroke="var(--blue)" stroke-width="1.5" rx="6"/>`;
+  h += `<text x="35" y="45" font-size="14" font-weight="700" fill="var(--blue)">Ω</text>`;
+
+  // Circles
+  h += `<circle cx="${cxA}" cy="${cyA}" r="${rA}" fill="var(--green-soft)" fill-opacity="0.55" stroke="var(--green)" stroke-width="1.5"/>`;
+  h += `<circle cx="${cxB}" cy="${cyB}" r="${rB}" fill="var(--blue-soft)" fill-opacity="0.55" stroke="var(--blue)" stroke-width="1.5"/>`;
+
+  // Intersection overlay
+  h += `<defs><clipPath id="clipA"><circle cx="${cxA}" cy="${cyA}" r="${rA}"/></clipPath></defs>`;
+  h += `<g clip-path="url(#clipA)"><circle cx="${cxB}" cy="${cyB}" r="${rB}" fill="var(--purple-soft)" fill-opacity="0.75" stroke="none"/></g>`;
+
+  // Labels
+  h += `<text x="${cxA-rA+15}" y="${cyA-rA+22}" font-size="16" font-weight="800" fill="var(--green)">A</text>`;
+  h += `<text x="${cxB+rB-22}" y="${cyB-rB+22}" font-size="16" font-weight="800" fill="var(--blue)">B</text>`;
+
+  // Numbers
+  const placeVertical = (arr, cx, cy) => {
+    arr.forEach((v,i)=>{
+      const y = cy + (i - (arr.length-1)/2)*22;
+      h += `<text x="${cx}" y="${y+5}" text-anchor="middle" font-size="16" font-weight="700">${v}</text>`;
+    });
+  };
+  placeVertical(regions.aOnly, 145, 140);
+  placeVertical(regions.both, 250, 140);
+  placeVertical(regions.bOnly, 355, 140);
+
+  // Neither — along the bottom edge, outside both circles
+  regions.neither.forEach((v,i)=>{
+    const x = 70 + i*34;
+    h += `<text x="${x}" y="252" text-anchor="middle" font-size="16" font-weight="700">${v}</text>`;
+  });
+
+  svg.innerHTML = h;
+
+  // Text summary
+  document.getElementById('vA').textContent = setStr([...A]);
+  document.getElementById('vB').textContent = setStr([...B]);
+  document.getElementById('vInt').textContent = setStr([...A].filter(x=>B.has(x)));
+  document.getElementById('vUni').textContent = setStr([...A, ...B]);
+  document.getElementById('vDiff').textContent = setStr([...A].filter(x=>!B.has(x)));
+  document.getElementById('vSym').textContent = setStr(
+    [...new Set([...A, ...B])].filter(x=>A.has(x)!==B.has(x))
+  );
+  document.getElementById('vComp').textContent = setStr([1,2,3,4,5,6].filter(x=>!A.has(x)));
+}
+
+/* =================================================================
+   SLIDE 13 — Dice bias demo
+   ================================================================= */
+function updateBias(){
+  const p6 = Math.max(0, Math.min(1, (+document.getElementById('biasP').value)/100));
+  document.getElementById('biasPV').textContent = (p6*100).toFixed(1)+' %';
+
+  // probabilities
+  const pOther = (1-p6)/5;
+  const probs = [pOther,pOther,pOther,pOther,pOther,p6];
+
+  // bar chart
+  const svg = document.getElementById('diceSvg');
+  const W=560, H=260, baseline=220;
+  const barW=60, gap=22;
+  const totalW = 6*barW + 5*gap;
+  const startX = (W - totalW)/2;
+  const scale = 190; // p=1 -> 190px
+
+  let h = '';
+  h += `<line x1="${startX-15}" x2="${startX+totalW+15}" y1="${baseline}" y2="${baseline}" stroke="var(--muted)"/>`;
+  probs.forEach((p, i)=>{
+    const bh = Math.max(0, p*scale);
+    const x = startX + i*(barW+gap);
+    const y = baseline - bh;
+    h += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" fill="var(--blue)" rx="4"/>`;
+    h += `<text x="${x+barW/2}" y="${baseline+20}" text-anchor="middle" font-size="15" font-weight="700">${i+1}</text>`;
+    h += `<text x="${x+barW/2}" y="${Math.max(y-6, 14)}" text-anchor="middle" font-size="12" fill="var(--muted)" font-weight="600">${(p*100).toFixed(1)}%</text>`;
+  });
+  svg.innerHTML = h;
+
+  // True P(even) = P(2)+P(4)+P(6) = 2*pOther + p6
+  const peven = 2*pOther + p6;
+  document.getElementById('pevenTrue').textContent = peven.toFixed(3);
+
+  // Status
+  const note = document.getElementById('biasNote');
+  if(Math.abs(p6 - 1/6) < 0.01){
+    note.textContent = 'Approximately uniform — the two values nearly agree.';
+  } else if(p6 > 1/6){
+    note.textContent = 'Biased toward 6 — the true probability of “even” departs from |A|/|Ω|.';
+  } else {
+    note.textContent = 'Biased against 6 — the true probability of “even” departs from |A|/|Ω|.';
+  }
+}
+document.getElementById('biasP').oninput = updateBias;
+
+/* =================================================================
+   Initialisation
+   ================================================================= */
+window.addEventListener('load', ()=>{
+  typeset();
+  buildVennControls();
+  updatePassword();
+  updateArr();
+  updateFact();
+  updateComb();
+  updateCounter();
+  drawVenn();
+  updateBias();
+  go(0);
+});
+
+// Redraw the SVG-based demos when colour scheme changes
+if(window.matchMedia){
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{
+    drawVenn();
+    updateBias();
+  });
+}
+</script>
+</body>
+</html>
